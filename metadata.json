@@ -1,0 +1,6 @@
+{
+  "name": "AgroRoster",
+  "description": "December 2026 Contact Centre Shift Roster for Agrobank with live filters, text reports, image export, and admin editor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

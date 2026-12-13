@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#C6282E" />
+  <title>December 2026 Contact Centre Shift Roster | Agrobank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23EEF1F4'/%3E%3Cpolygon points='32,8 58,54 6,54' fill='%23C6282E'/%3E%3Ccircle cx='32' cy='41' r='9' fill='%23EEF1F4'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --agro-red: #C6282E;
+      --agro-red-dark: #A51E23;
+      --agro-red-soft: #F3E0E1;
+      --agro-black: #1F2933;
+      --agro-green: #227447;
+      --agro-green-soft: #DCECE3;
+      --agro-gold: #B96D16;
+      --agro-gold-soft: #F4EAD2;
+
+      --bg: #DDE3EA;
+      --surface: #EEF1F5;
+      --surface-2: #E4E9EF;
+      --surface-soft: #D6DDE6;
+      --cell-bg: #F3F5F8;
+      --border: #C5CFD9;
+      --border-strong: #B0BCC9;
+      --text: #24303C;
+      --text-muted: #52606D;
+      --text-on-dark: #F3F5F8;
+
+      --shadow-sm: 0 1px 3px rgba(24, 34, 46, 0.08), 0 1px 2px rgba(24, 34, 46, 0.05);
+      --shadow-md: 0 4px 14px rgba(24, 34, 46, 0.09);
+      --shadow-lg: 0 10px 28px rgba(24, 34, 46, 0.14);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(198, 40, 46, 0.14); }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(198, 40, 46, 0.05) 0%, transparent 45%),
+        radial-gradient(circle at 90% 8%, rgba(34, 116, 71, 0.05) 0%, transparent 42%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 1620px; margin: 0 auto; padding: 18px 18px 56px; position: relative; }
+
+    @keyframes portalResetPulse {
+      0% { opacity: 1; transform: scale(1); }
+      35% { opacity: 0.92; transform: scale(0.994); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .container.page-shaking { animation: portalResetPulse 0.36s ease-out both; }
+
+    .rasengan-flare {
+      position: fixed; inset: 0; z-index: 1500; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle at center, rgba(198, 40, 46, 0.14) 0%, rgba(198, 40, 46, 0) 70%);
+    }
+    @keyframes agroResetFlash { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+    .rasengan-flare.flaring { animation: agroResetFlash 0.42s ease-out forwards; }
+
+    .hero {
+      background: var(--surface); border: 1px solid var(--border); border-top: 5px solid var(--agro-red);
+      border-radius: var(--radius); padding: 20px 24px; box-shadow: var(--shadow-md);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 18px; position: relative;
+    }
+    .hero-brand { display: flex; align-items: center; gap: 14px; }
+    .agro-logo-mark {
+      width: 48px; height: 48px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--agro-red-soft); border: 1px solid #DFB8BA; border-radius: 10px; padding: 6px;
+    }
+    .hero-title-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .hero h1 { margin: 0; font-size: clamp(1.18rem, 2.3vw, 1.62rem); font-weight: 800; color: var(--agro-black); letter-spacing: -0.02em; line-height: 1.2; }
+    .hero-credit { margin: 0; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .hero-credit .agro-tagline { color: var(--agro-red); font-weight: 700; }
+    .hero-credit span.designer { font-weight: 700; color: var(--agro-black); }
+    .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-info {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px 12px; font-size: 0.75rem; font-weight: 600; color: var(--agro-black);
+      display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--shadow-sm); max-width: 100%;
+    }
+    .pill-info.pc-clock {
+      background: var(--agro-green-soft); border-color: #9CC7AE; color: #164E30;
+      font-variant-numeric: tabular-nums; font-weight: 700;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    .tabs-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .roster-badge {
+      background: var(--agro-red); color: var(--text-on-dark); font-weight: 700; font-size: 0.86rem;
+      padding: 8px 15px; border-radius: var(--radius); display: inline-flex; align-items: center; gap: 10px; box-shadow: var(--shadow-sm);
+    }
+    .tab-count { background: rgba(243, 245, 248, 0.22); color: var(--text-on-dark); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .view-switch { display: inline-flex; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px; box-shadow: var(--shadow-sm); gap: 4px; }
+    .view-btn { font-family: var(--font-sans); border: none; background: transparent; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; padding: 7px 14px; border-radius: 7px; cursor: pointer; transition: all 0.15s ease; }
+    .view-btn:hover { color: var(--agro-black); background: var(--surface-2); }
+    .view-btn.active { background: var(--agro-red); color: var(--text-on-dark); box-shadow: 0 2px 6px rgba(198, 40, 46, 0.24); }
+    .view-btn.admin-tab.active { background: var(--agro-black); color: var(--text-on-dark); box-shadow: 0 2px 6px rgba(31, 41, 51, 0.24); }
+
+    .toolbar {
+      position: -webkit-sticky; position: sticky; top: 10px; z-index: 40;
+      background: rgba(238, 241, 245, 0.96); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px;
+      box-shadow: var(--shadow-md); margin-bottom: 18px; max-width: 100%;
+    }
+    .toolbar-row { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; width: 100%; }
+    .search-wrap { position: relative; flex: 1 1 230px; min-width: 0; max-width: 100%; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--agro-red); pointer-events: none; }
+
+    .search-input, .admin-input {
+      width: 100%; padding: 9px 36px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--cell-bg); color: var(--agro-black); font-family: var(--font-sans); font-size: 0.88rem;
+      font-weight: 500; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .admin-input { padding: 9px 12px; }
+    .search-input::placeholder, .admin-input::placeholder { color: #7B8794; }
+    .search-input:focus, .admin-input:focus { border-color: var(--agro-red); box-shadow: 0 0 0 3px rgba(198, 40, 46, 0.12); }
+
+    .clear-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none;
+      background: var(--surface-soft); color: var(--text-muted); width: 22px; height: 22px;
+      border-radius: 50%; cursor: pointer; font-size: 14px; font-weight: 700; display: none; align-items: center; justify-content: center;
+    }
+    .clear-btn:hover { background: var(--agro-red); color: var(--text-on-dark); }
+    .clear-btn.visible { display: inline-flex; }
+
+    .filter-select {
+      padding: 9px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--cell-bg); color: var(--agro-black); font-family: var(--font-sans); font-size: 0.83rem;
+      font-weight: 600; outline: none; cursor: pointer; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+    }
+    .filter-select:focus { border-color: var(--agro-red); box-shadow: 0 0 0 3px rgba(198, 40, 46, 0.12); }
+
+    .action-btn {
+      font-family: var(--font-sans); padding: 9px 14px; border-radius: var(--radius-sm); font-size: 0.8rem;
+      font-weight: 700; cursor: pointer; transition: all 0.14s ease; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px; border: 1px solid transparent; box-shadow: var(--shadow-sm); white-space: nowrap;
+    }
+    .action-btn:hover { filter: brightness(0.95); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .action-btn:active { transform: translateY(0); }
+
+    .reset-btn { border-color: var(--border-strong); background: var(--surface-2); color: var(--agro-black); }
+    .danger-btn { background: #B43237; color: var(--text-on-dark); }
+    .rasengan-btn { background: var(--agro-black); color: var(--text-on-dark); padding: 9px 14px; }
+    .rasengan-btn:hover { background: #2C3947; }
+    .rasengan-btn .rasengan-icon { width: 16px; height: 16px; flex-shrink: 0; }
+    .rasengan-btn.booming .rasengan-icon { animation: iconSpin 0.45s ease-out; }
+    @keyframes iconSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .report-btn { background: var(--agro-black); color: var(--text-on-dark); }
+    .copy-quick-btn { background: var(--agro-green); color: var(--text-on-dark); }
+    .export-btn { background: var(--agro-red); color: var(--text-on-dark); }
+    .txt-btn { background: var(--agro-green); color: var(--text-on-dark); }
+    .json-btn { background: #2C54A3; color: var(--text-on-dark); }
+    .wa-btn { background: #1B7A4B; color: var(--text-on-dark); }
+
+    .toolbar-meta {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; font-size: 0.78rem; color: var(--text-muted);
+    }
+    .legend-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .legend-chip {
+      font-family: var(--font-sans); border: 1px solid transparent; border-radius: 999px; padding: 4px 11px;
+      font-size: 0.73rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm);
+      transition: transform 0.12s, box-shadow 0.12s, opacity 0.12s;
+    }
+    .legend-chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .legend-chip.active-chip { outline: 2px solid var(--agro-red); outline-offset: 2px; transform: scale(1.04); }
+    .legend-chips.has-active-chip .legend-chip:not(.active-chip) {
+      background: var(--surface-soft) !important; border-color: var(--border) !important;
+      color: #7B8794 !important; box-shadow: none !important; opacity: 0.72;
+    }
+    .legend-chips.has-active-chip .legend-chip:not(.active-chip):hover { opacity: 1; color: var(--agro-black) !important; }
+
+    .report-panel { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border-strong); }
+    .report-panel.open { display: block; }
+    .report-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .report-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 0.82rem; color: var(--agro-black); font-weight: 600; min-width: 0; max-width: 100%; }
+    .report-options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0; max-width: 100%; }
+    .report-textarea {
+      width: 100%; min-height: 230px; max-height: 380px; padding: 13px 15px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--cell-bg); color: var(--agro-black);
+      font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; resize: vertical; outline: none;
+    }
+    .report-textarea:focus { border-color: var(--agro-red); }
+
+    .export-modal-backdrop {
+      position: fixed; inset: 0; z-index: 1100; background: rgba(24, 34, 46, 0.56); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .export-modal-backdrop.open { display: flex; }
+    .export-modal {
+      background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--agro-red);
+      border-radius: var(--radius); box-shadow: var(--shadow-lg); width: 100%; max-width: 880px; max-height: 92vh;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .export-modal-head { padding: 14px 18px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .export-modal-title { font-size: 1rem; font-weight: 800; color: var(--agro-black); }
+    .export-modal-close {
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--agro-black); width: 32px; height: 32px;
+      border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .export-modal-close:hover { background: var(--agro-red); color: var(--text-on-dark); border-color: var(--agro-red); }
+    .export-modal-controls { padding: 12px 18px; background: var(--surface-2); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .export-options { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 0.82rem; font-weight: 600; color: var(--agro-black); min-width: 0; max-width: 100%; }
+    .export-options label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-width: 0; max-width: 100%; }
+    .export-preview-wrap { flex: 1; overflow: auto; padding: 16px; background: var(--surface-soft); text-align: center; }
+    .export-preview-wrap img { max-width: 100%; height: auto; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); box-shadow: var(--shadow-md); background: var(--bg); }
+    .export-modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); background: var(--surface); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .export-meta-txt { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+    .export-btn-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 1200; background: var(--agro-black); color: var(--text-on-dark);
+      padding: 11px 18px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700;
+      border-left: 4px solid var(--agro-red); box-shadow: var(--shadow-lg); opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); margin-bottom: 20px; overflow: hidden; }
+    .name-hotline {
+      display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px;
+      background: var(--agro-gold-soft); border: 1px solid #DFC27D; color: #7A4E10;
+      font-size: 0.66rem; font-weight: 700; vertical-align: middle;
+    }
+
+    .shift-pill {
+      display: inline-flex; align-items: center; justify-content: center; min-width: 38px; padding: 3px 6px;
+      border-radius: 6px; font-family: var(--font-sans); font-variant-numeric: tabular-nums; font-weight: 700;
+      font-size: 0.71rem; position: relative; border: 1px solid transparent; transition: transform 0.1s ease, opacity 0.12s ease;
+    }
+    .s-7am { background: #237A4B; color: var(--text-on-dark); }
+    .s-8am { background: #2277A8; color: var(--text-on-dark); }
+    .s-9am { background: #2C54A3; color: var(--text-on-dark); }
+    .s-10am { background: #4B469C; color: var(--text-on-dark); }
+    .s-11am { background: #CA5B2B; color: var(--text-on-dark); }
+    .s-0 { background: #D7DFE8; border-color: #BCC7D4; color: #445261; }
+    .s-biz { background: #F2E4B8; border-color: #D8B45A; color: #7A4E10; }
+    .s-leave { background: #C2353B; color: var(--text-on-dark); }
+    .s-ml { background: #7D42A6; color: var(--text-on-dark); }
+    .s-ph { background: #C43154; color: var(--text-on-dark); }
+    .s-wfh { background: #1D7A72; color: var(--text-on-dark); }
+
+    .cal-day-box.cell-dim .shift-pill, .cal-day-box.cmp-dim .shift-pill {
+      background: #E4E9EF !important; border-color: #D1D9E2 !important; color: #8492A1 !important; box-shadow: none !important; opacity: 0.65;
+    }
+    .cal-day-box.cell-dim .comment-dot, .cal-day-box.cmp-dim .comment-dot { background: #8492A1; box-shadow: none; }
+    .row-hidden { display: none !important; }
+    .has-comment { cursor: pointer; }
+    .comment-dot {
+      position: absolute; top: -4px; right: -4px; width: 9px; height: 9px; border-radius: 50%;
+      background: #ECC238; border: 1.5px solid var(--agro-black); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 8px; margin-bottom: 10px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+    .kpi-card.lavender { border-left: 4px solid var(--agro-red); }
+    .kpi-card.mint { border-left: 4px solid var(--agro-green); }
+    .kpi-card.pink { border-left: 4px solid var(--agro-gold); }
+    .kpi-label { font-size: 0.72rem; font-weight: 700; color: var(--agro-red); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-card.mint .kpi-label { color: var(--agro-green); }
+    .kpi-card.pink .kpi-label { color: var(--agro-gold); }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--agro-black); margin: 5px 0 4px; }
+    .kpi-sub { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+
+    .cards-view-container, .compare-view-container, .admin-view-container { display: none; }
+    .cards-view-container.active-view, .compare-view-container.active-view, .admin-view-container.active-view { display: block; }
+
+    .admin-lock-card {
+      max-width: 440px; margin: 26px auto; background: var(--surface); border: 1px solid var(--border);
+      border-top: 4px solid var(--agro-red); border-radius: var(--radius); padding: 26px 24px; box-shadow: var(--shadow-md); text-align: center;
+    }
+    .admin-lock-title { font-size: 1.15rem; font-weight: 800; color: var(--agro-black); margin: 0 0 6px; }
+    .admin-lock-sub { font-size: 0.84rem; color: var(--text-muted); margin: 0 0 18px; }
+    .admin-lock-form { display: flex; gap: 8px; align-items: stretch; }
+    .admin-lock-error { margin-top: 10px; font-size: 0.8rem; font-weight: 700; color: var(--agro-red); min-height: 18px; }
+
+    .admin-panel {
+      background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--agro-red);
+      border-radius: var(--radius); padding: 16px 18px; margin-bottom: 18px; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .admin-head-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .admin-status-pill { font-size: 0.76rem; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-muted); }
+    .admin-status-pill.saved { background: var(--agro-green-soft); border-color: #9CC7AE; color: var(--agro-green); }
+
+    .admin-backup-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 13px; background: #E2E9F2; border: 1px solid #BAC7D8; border-left: 4px solid #2C54A3; border-radius: var(--radius-sm);
+    }
+    .admin-backup-info { font-size: 0.8rem; font-weight: 700; color: var(--agro-black); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .admin-backup-sub { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); }
+
+    .admin-staff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .admin-staff-row .filter-select { flex: 1 1 260px; font-size: 0.9rem; }
+    .admin-stats-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.84rem;
+    }
+    .admin-stats-strip strong { color: var(--agro-black); }
+
+    .admin-paint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .admin-paint-label { font-size: 0.74rem; font-weight: 700; color: var(--agro-red); margin-right: 4px; text-transform: uppercase; }
+    .admin-paint-btn {
+      font-family: var(--font-sans); border: 1px solid transparent; border-radius: 6px; padding: 5px 10px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.08s ease;
+    }
+    .admin-paint-btn:hover { transform: translateY(-1px); }
+    .admin-paint-btn.mode-inspect { background: var(--agro-black); color: var(--text-on-dark); }
+    .admin-paint-btn.active-paint { outline: 2px solid var(--agro-red); outline-offset: 2px; transform: scale(1.04); }
+
+    .admin-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 12px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .admin-day-box {
+      border: 1px solid var(--border); border-radius: 8px; padding: 7px 4px; text-align: center; background: var(--cell-bg);
+      display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.1s ease, box-shadow 0.1s ease; user-select: none;
+    }
+    .admin-day-box:hover { border-color: var(--agro-red); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+    .admin-day-box.selected-day { border: 2px solid var(--agro-red); background: var(--agro-red-soft); box-shadow: 0 0 0 3px rgba(198, 40, 46, 0.12); }
+    .admin-day-box .cal-date-lbl { font-size: 0.68rem; color: var(--text-muted); }
+    .admin-day-box .shift-pill { width: 100%; min-width: 0; font-size: 0.74rem; padding: 4px 3px; }
+
+    .admin-day-editor {
+      background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 4px solid var(--agro-red);
+      border-radius: var(--radius-sm); padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .admin-day-editor-title { font-size: 0.9rem; font-weight: 800; color: var(--agro-black); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .admin-quick-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .admin-custom-row, .admin-note-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .admin-custom-row .admin-input { flex: 1 1 160px; }
+    .admin-note-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+
+    .admin-fm-box { background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 12px; display: none; flex-direction: column; gap: 10px; }
+    .admin-fm-box.open { display: flex; }
+    .admin-fm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .admin-fm-controls .compare-field { flex: 1 1 150px; }
+
+    .admin-wa-panel {
+      background: var(--surface-2); border: 1px solid #9CC7AE; border-left: 4px solid var(--agro-green);
+      border-radius: var(--radius-sm); padding: 15px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .admin-wa-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .admin-wa-title { font-size: 0.94rem; font-weight: 800; color: var(--agro-black); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .admin-wa-badge { background: var(--agro-green); color: var(--text-on-dark); font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+    .admin-wa-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .admin-wa-grid .compare-field { flex: 1 1 165px; }
+    .admin-wa-chips {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px;
+      background: var(--cell-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); max-height: 130px; overflow-y: auto;
+    }
+    .admin-wa-chip {
+      font-family: var(--font-sans); font-size: 0.73rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      border: 1px solid #DFB8BA; background: var(--agro-red-soft); color: var(--agro-red-dark); cursor: pointer; transition: all 0.12s ease;
+    }
+    .admin-wa-chip:hover { background: var(--agro-red); color: var(--text-on-dark); border-color: var(--agro-red); }
+    .admin-wa-chip.active-wa-chip { background: var(--agro-green); color: var(--text-on-dark); border-color: var(--agro-green); box-shadow: 0 2px 5px rgba(34, 116, 71, 0.25); }
+    .admin-wa-textarea {
+      width: 100%; min-height: 220px; padding: 12px 14px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--cell-bg); color: var(--agro-black);
+      font-family: var(--font-sans); font-size: 0.84rem; line-height: 1.55; resize: vertical; outline: none;
+    }
+    .admin-wa-textarea:focus { border-color: var(--agro-green); box-shadow: 0 0 0 3px rgba(34, 116, 71, 0.14); }
+
+    .admin-log-panel {
+      background: var(--surface-2); border: 1px solid var(--border-strong); border-left: 4px solid var(--agro-black);
+      border-radius: var(--radius-sm); padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .admin-log-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .admin-log-title { font-size: 0.92rem; font-weight: 800; color: var(--agro-black); display: flex; align-items: center; gap: 8px; }
+    .admin-log-count { background: var(--agro-black); color: var(--text-on-dark); font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .admin-log-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .admin-log-list { max-height: 290px; overflow-y: auto; background: var(--cell-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .admin-log-item { padding: 9px 12px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem; }
+    .admin-log-item:last-child { border-bottom: none; }
+    .admin-log-main { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .admin-log-type { font-size: 0.66rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .admin-log-type.type-shift { background: var(--agro-red-soft); color: var(--agro-red); border: 1px solid #DFB8BA; }
+    .admin-log-type.type-note { background: var(--agro-gold-soft); color: #7A4E10; border: 1px solid #DFC27D; }
+    .admin-log-type.type-fm { background: var(--agro-green-soft); color: var(--agro-green); border: 1px solid #9CC7AE; }
+    .admin-log-type.type-backup { background: #E2E9F2; color: #2C54A3; border: 1px solid #BAC7D8; }
+    .admin-log-time { font-size: 0.72rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .admin-log-empty { padding: 18px; text-align: center; font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+    .compare-toolbar {
+      background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--agro-red);
+      border-radius: var(--radius); padding: 15px 17px; margin-bottom: 16px; box-shadow: var(--shadow-md);
+      display: flex; flex-direction: column; gap: 12px; max-width: 100%;
+    }
+    .compare-mode-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .compare-title-badge { background: var(--agro-red); color: var(--text-on-dark); font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 7px; }
+    .compare-controls-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; width: 100%; }
+    .compare-field { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; min-width: 0; max-width: 100%; }
+    .compare-field label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .compare-field .filter-select { width: 100%; }
+    .compare-meta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text-muted); }
+    .compare-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-bottom: 20px; align-items: start; }
+
+    .cal-day-box.cmp-hl-diff { border-color: #D8A742; background: var(--agro-gold-soft); }
+    .cal-day-box.cmp-hl-same { border-color: #3D9968; background: var(--agro-green-soft); }
+    .cal-day-box.cmp-hl-leave { border-color: var(--agro-red); background: var(--agro-red-soft); }
+    .cal-day-box.cmp-hl-date { border-color: #4889C4; background: #DFEAF4; }
+
+    .staff-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; margin-bottom: 20px; align-items: start; }
+    .staff-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden; transition: box-shadow 0.15s ease; }
+    .staff-card:hover { box-shadow: var(--shadow-md); }
+    .staff-card-head { padding: 13px 14px; background: var(--surface); border-bottom: 2px solid var(--agro-red); display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .staff-card-name { font-weight: 800; font-size: 0.96rem; color: var(--agro-black); }
+    .staff-card-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 3px; }
+    .staff-card-meta strong { color: var(--agro-black); }
+    .staff-card-unit { font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--agro-black); white-space: nowrap; }
+    .staff-card-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 10px; background: var(--surface-soft); }
+    .cal-day-box {
+      border: 1px solid var(--border); border-radius: 7px; padding: 4px 3px; text-align: center; background: var(--cell-bg);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; transition: opacity 0.12s ease, transform 0.12s ease, background 0.12s ease;
+    }
+    .cal-day-box.date-hl { background: #DFEAF4; border-color: #4889C4; box-shadow: 0 0 0 1px #4889C4; }
+    .cal-day-box.cell-dim, .cal-day-box.cmp-dim { background: #E4E9EF !important; border-color: #CFD7E0 !important; box-shadow: none !important; opacity: 0.55; }
+    .cal-day-box.cell-dim .cal-date-lbl, .cal-day-box.cmp-dim .cal-date-lbl { color: #8492A1; }
+    .cal-day-box.cell-match { border: 2px solid var(--agro-red); background: var(--agro-red-soft); box-shadow: 0 2px 6px rgba(198, 40, 46, 0.16); transform: translateY(-1px); position: relative; z-index: 1; opacity: 1; }
+    .cal-day-box.cell-match .cal-date-lbl { color: var(--agro-red); font-weight: 800; }
+    .cal-date-lbl { font-size: 0.62rem; font-weight: 700; color: var(--text-muted); line-height: 1.1; }
+    .cal-day-box .shift-pill { min-width: 0; width: 100%; padding: 2px 2px; font-size: 0.67rem; }
+    .staff-card-fm { padding: 8px 12px 10px; border-top: 1px dashed var(--border-strong); background: var(--surface-2); font-size: 0.75rem; color: var(--text); }
+
+    .tooltip-box {
+      position: fixed; z-index: 999; pointer-events: none; background: var(--agro-black); color: var(--text-on-dark);
+      border-top: 3px solid var(--agro-red); padding: 10px 13px; border-radius: 8px; font-size: 0.79rem;
+      max-width: 290px; box-shadow: var(--shadow-lg); display: none; line-height: 1.45;
+    }
+    .empty-state { padding: 28px; text-align: center; color: var(--text-muted); font-weight: 700; display: none; }
+
+    @media (max-width: 768px) {
+      .container { padding: 12px 10px 44px; }
+      .hero { padding: 15px; }
+      .toolbar { position: static; padding: 12px; }
+      .search-wrap { flex: 1 1 100%; width: 100%; min-width: 0; }
+      .search-input, .admin-input { font-size: 16px; }
+      .toolbar-row > .filter-select, .compare-field { flex: 1 1 100%; width: 100%; max-width: 100%; min-width: 0; }
+      .toolbar-row > .filter-select { min-height: 40px; font-size: 0.84rem; }
+      .report-controls > div, .report-options, .export-options { width: 100%; max-width: 100%; min-width: 0; }
+      .report-options label, .export-options label { display: flex; width: 100%; max-width: 100%; min-width: 0; }
+      .report-options .filter-select, .export-options .filter-select { flex: 1 1 0%; width: 100%; min-width: 0; max-width: 100%; }
+      .action-btn { flex: 1 1 calc(50% - 5px); min-width: 0; max-width: 100%; min-height: 42px; padding: 8px; font-size: 0.74rem; line-height: 1.25; white-space: normal; text-align: center; }
+      .staff-cards-grid, .compare-cards-grid { grid-template-columns: 1fr; }
+      .admin-cal-grid { gap: 4px; padding: 8px; }
+      .admin-day-box { padding: 5px 2px; }
+      .admin-day-box .shift-pill { font-size: 0.65rem; padding: 3px 1px; }
+      .admin-note-fields { grid-template-columns: 1fr; }
+      .admin-lock-form { flex-direction: column; }
+    }
+
+    @media print {
+      .toolbar, .tabs-row, .compare-toolbar, .admin-view-container, .export-modal-backdrop, .rasengan-flare { display: none !important; }
+      body { background: #fff; color: #000; }
+      .section-card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="rasenganFlare" class="rasengan-flare" aria-hidden="true"></div>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-brand">
+        <div class="agro-logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="34" height="34">
+            <polygon points="32,6 60,56 4,56" fill="#C6282E" />
+            <circle cx="32" cy="42" r="9.5" fill="#F3F5F8" />
+          </svg>
+        </div>
+        <div class="hero-title-wrap">
+          <h1>December 2026 Contact Centre Shift Roster</h1>
+          <p class="hero-credit">
+            <span class="agro-tagline">AGROBANK</span> &bull; Sentiasa di Sisi Anda &bull; designed by <span class="designer">Ainol Adli</span>
+          </p>
+        </div>
+      </div>
+      <div class="hero-badges">
+        <span class="pill-info pc-clock" title="Detected Local PC Date & Time">
+          <span class="dot" style="background:#227447;"></span>
+          <span id="pcClockText">PC Time: Detecting...</span>
+        </span>
+        <span class="pill-info"><span class="dot" style="background:#2277A8;"></span>11-Dec: Keputeraan Sultan Selangor</span>
+        <span class="pill-info"><span class="dot" style="background:#B96D16;"></span>20-Dec: Salary Day</span>
+        <span class="pill-info"><span class="dot" style="background:#C6282E;"></span>25-Dec: Christmas (PH)</span>
+      </div>
+    </header>
+
+    <div class="tabs-row">
+      <div class="roster-badge">
+        Dec 26 Roster <span class="tab-count">31 Days</span>
+      </div>
+      <div class="view-switch" title="Switch between Mobile View, Compare View, and Admin">
+        <button class="view-btn" id="btnCardsView">Mobile View</button>
+        <button class="view-btn" id="btnCompareView">Compare View</button>
+        <button class="view-btn admin-tab" id="btnAdminView">Admin</button>
+      </div>
+    </div>
+
+    <section class="toolbar" id="mainToolbar">
+      <div class="toolbar-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" list="staffNameList" placeholder="Search staff name only (e.g. Ainol, Shuhada)..." />
+          <datalist id="staffNameList"></datalist>
+          <button id="clearSearchBtn" class="clear-btn" title="Clear search">&times;</button>
+        </div>
+
+        <select id="nameFilter" class="filter-select" title="Choose a Staff Name">
+          <option value="all">Choose Staff: All (30)</option>
+        </select>
+
+        <select id="groupFilter" class="filter-select" title="Filter by Unit / Location">
+          <option value="all">All Locations / Units</option>
+          <option value="BANGI">Bangi</option>
+          <option value="HQ">HQ (Tingkat 16)</option>
+          <option value="CCS">CCS</option>
+          <option value="TL">Team Leader</option>
+          <option value="BIZ">Agronetbiz Hotline</option>
+        </select>
+
+        <select id="shiftFilter" class="filter-select" title="Highlight or Filter Shift / Leave">
+          <option value="all">All Shifts &amp; Status</option>
+          <option value="WORKING">All Shifts (Exclude Leave &amp; OFF)</option>
+          <option value="7AM">7AM Shift</option>
+          <option value="8AM">8AM Shift</option>
+          <option value="9AM">9AM Shift</option>
+          <option value="10AM">10AM Shift</option>
+          <option value="11AM">11AM Shift</option>
+          <option value="Biz">Biz (Agronetbiz)</option>
+          <option value="LEAVE">On Leave (AL/EL/MG/RL/URL/BL/ML/CL/HL/MSR/MC)</option>
+          <option value="OFF">Off Day (OFF)</option>
+          <option value="PH">Public Holiday (PH)</option>
+        </select>
+
+        <select id="dateFilter" class="filter-select" title="Highlight a Date Column">
+          <option value="all">Highlight Date: None</option>
+        </select>
+
+        <button id="toggleReportBtn" class="action-btn report-btn" title="Preview & customize text report">Text Report</button>
+        <button id="exportImageBtn" class="action-btn export-btn" title="Export filtered roster as JPG, PNG or WebP">Export Image</button>
+        <button id="resetFiltersBtn" class="action-btn rasengan-btn" title="Clear & reset all filters">
+          <svg class="rasengan-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round"/>
+            <polyline points="21 3 21 9 15 9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <div class="toolbar-meta">
+        <div class="legend-chips">
+          <span style="font-weight:700;color:#1F2933;">Quick Filter:</span>
+          <button class="legend-chip s-7am" data-quick="7AM">7AM</button>
+          <button class="legend-chip s-8am" data-quick="8AM">8AM</button>
+          <button class="legend-chip s-9am" data-quick="9AM">9AM</button>
+          <button class="legend-chip s-10am" data-quick="10AM">10AM</button>
+          <button class="legend-chip s-11am" data-quick="11AM">11AM</button>
+          <button class="legend-chip s-biz" data-quick="Biz">Biz</button>
+          <button class="legend-chip s-leave" data-quick="LEAVE">Leave</button>
+          <button class="legend-chip s-ph" data-quick="PH">PH</button>
+          <button class="legend-chip s-0" data-quick="OFF">OFF</button>
+        </div>
+        <div id="matchStats">Showing all entries</div>
+      </div>
+
+      <div id="reportPanel" class="report-panel">
+        <div class="report-controls">
+          <div class="report-options">
+            <label>
+              Style:
+              <select id="reportFormat" class="filter-select" style="padding:5px 9px;font-size:0.8rem;">
+                <option value="txt-detailed">Detailed (Day-by-Day)</option>
+                <option value="txt-compact">Compact (Grouped by Shift)</option>
+                <option value="txt-daily">Daily Lineup (By Shift)</option>
+                <option value="txt-onduty">On Duty Only (Exclude Off, MC &amp; Leave)</option>
+                <option value="txt-summary">Summary Only (On Duty &amp; Leave)</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="reportExcludeOff" /> Exclude Off-Days (OFF)</label>
+            <label><input type="checkbox" id="reportIncludeExtra" checked /> Include Floor Manager &amp; Notes</label>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <button id="copyPanelBtn" class="action-btn copy-quick-btn">Copy Text</button>
+            <button id="downloadTxtBtn" class="action-btn txt-btn">Download .txt</button>
+            <button id="closeReportBtn" class="action-btn reset-btn">Close</button>
+          </div>
+        </div>
+        <textarea id="reportOutput" class="report-textarea" readonly></textarea>
+      </div>
+    </section>
+
+    <div id="adminViewContainer" class="admin-view-container">
+      <div id="adminLockScreen" class="admin-lock-card">
+        <h2 class="admin-lock-title">Admin Shift Editor</h2>
+        <p class="admin-lock-sub">Enter admin password to edit shifts, backup JSON, send reminders &amp; save roster.</p>
+        <form id="adminLockForm" class="admin-lock-form">
+          <input type="password" id="adminPasswordInput" class="admin-input" inputmode="numeric" autocomplete="off" placeholder="Enter password..." />
+          <button type="submit" class="action-btn export-btn">Unlock</button>
+        </form>
+        <div id="adminLockError" class="admin-lock-error"></div>
+      </div>
+
+      <div id="adminEditorWorkspace" style="display:none;">
+        <div class="admin-panel">
+          <div class="admin-head-row">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+              <div class="compare-title-badge">Admin Shift Editor</div>
+              <span id="adminSaveStatus" class="admin-status-pill">Using file default</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button id="adminSaveLocalBtn" class="action-btn copy-quick-btn">Save (Browser)</button>
+              <button id="adminDownloadHtmlBtn" class="action-btn export-btn">Download .html</button>
+              <button id="adminToggleFmBtn" class="action-btn report-btn">Floor Mgr</button>
+              <button id="adminResetDefaultBtn" class="action-btn danger-btn">Reset Default</button>
+              <button id="adminLockBtn" class="action-btn reset-btn">Lock</button>
+            </div>
+          </div>
+
+          <div class="admin-backup-strip">
+            <div class="admin-backup-info">
+              <span>JSON Backup &amp; Restore</span>
+              <span class="admin-backup-sub" id="adminBackupPcTime">PC Clock: --</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button type="button" id="adminExportJsonBtn" class="action-btn json-btn">Backup .json</button>
+              <button type="button" id="adminImportJsonBtn" class="action-btn reset-btn">Restore .json</button>
+              <input type="file" id="adminImportJsonInput" accept=".json,application/json" style="display:none;" />
+            </div>
+          </div>
+
+          <div id="adminFmBox" class="admin-fm-box">
+            <div style="font-size:0.82rem;font-weight:800;color:#C6282E;">Quick Edit Floor Manager</div>
+            <div class="admin-fm-controls">
+              <div class="compare-field"><label for="adminFmDate">Date</label><select id="adminFmDate" class="filter-select"></select></div>
+              <div class="compare-field">
+                <label for="adminFmFull">Full Day</label>
+                <select id="adminFmFull" class="filter-select"><option value="">— None —</option><option value="Ainol">Ainol</option><option value="Hazim">Hazim</option><option value="Zai">Zai</option></select>
+              </div>
+              <div class="compare-field">
+                <label for="adminFmTemp57">Temp (5-7pm)</label>
+                <select id="adminFmTemp57" class="filter-select"><option value="">— None —</option><option value="Ainol">Ainol</option><option value="Hazim">Hazim</option><option value="Zai">Zai</option></select>
+              </div>
+              <div class="compare-field">
+                <label for="adminFmTemp67">Temp (6-7pm)</label>
+                <select id="adminFmTemp67" class="filter-select"><option value="">— None —</option><option value="Ainol">Ainol</option><option value="Hazim">Hazim</option><option value="Zai">Zai</option></select>
+              </div>
+              <button id="adminFmApplyBtn" class="action-btn copy-quick-btn">Apply FM</button>
+            </div>
+          </div>
+
+          <div class="admin-staff-row">
+            <button id="adminPrevStaffBtn" class="action-btn reset-btn">&lt; Prev</button>
+            <select id="adminStaffSelect" class="filter-select" title="Select Staff to Edit"></select>
+            <button id="adminNextStaffBtn" class="action-btn reset-btn">Next &gt;</button>
+          </div>
+
+          <div id="adminStaffStats" class="admin-stats-strip"></div>
+
+          <div class="admin-paint-bar" id="adminPaintBar">
+            <span class="admin-paint-label">Tap Mode:</span>
+            <button type="button" class="admin-paint-btn mode-inspect active-paint" data-paint="">Edit Day + Note</button>
+            <button type="button" class="admin-paint-btn s-7am" data-paint="7AM">7AM</button>
+            <button type="button" class="admin-paint-btn s-8am" data-paint="8AM">8AM</button>
+            <button type="button" class="admin-paint-btn s-9am" data-paint="9AM">9AM</button>
+            <button type="button" class="admin-paint-btn s-10am" data-paint="10AM">10AM</button>
+            <button type="button" class="admin-paint-btn s-11am" data-paint="11AM">11AM</button>
+            <button type="button" class="admin-paint-btn s-biz" data-paint="Biz">Biz</button>
+            <button type="button" class="admin-paint-btn s-wfh" data-paint="WFH">WFH</button>
+            <button type="button" class="admin-paint-btn s-0" data-paint="OFF">OFF</button>
+            <button type="button" class="admin-paint-btn s-ph" data-paint="PH">PH</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="AL">AL</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="0.5 AL">0.5 AL</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="EL">EL</button>
+            <button type="button" class="admin-paint-btn s-ml" data-paint="MC">MC</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="CL">CL</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="HL">HL</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="MSR">MSR</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="RL">RL</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="URL">URL</button>
+            <button type="button" class="admin-paint-btn s-leave" data-paint="BL">BL</button>
+            <button type="button" class="admin-paint-btn s-ml" data-paint="ML">ML</button>
+          </div>
+
+          <div id="adminCalendarGrid" class="admin-cal-grid"></div>
+
+          <div class="admin-day-editor">
+            <div class="admin-day-editor-title">
+              <span id="adminDayEditorHeading">Select a day above to edit</span>
+              <span id="adminDayCurrentBadge" class="shift-pill s-0">—</span>
+            </div>
+            <div class="admin-quick-grid" id="adminDayQuickGrid"></div>
+            <div class="admin-custom-row">
+              <input type="text" id="adminCustomShiftInput" class="admin-input" placeholder="Or type custom code (e.g. 9AM, 0.5 AL, HL, MSR, MG)..." />
+              <button type="button" id="adminApplyCustomShiftBtn" class="action-btn export-btn">Apply Shift</button>
+            </div>
+            <div class="admin-note-row">
+              <div class="admin-note-fields">
+                <input type="text" id="adminCommentText" class="admin-input" placeholder="Note / Comment for this day (optional)..." />
+                <input type="text" id="adminCommentAuthor" class="admin-input" placeholder="Author (default: MOHD AINOL ADLI...)" />
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;width:100%;">
+                <button type="button" id="adminSaveNoteBtn" class="action-btn copy-quick-btn">Save Note</button>
+                <button type="button" id="adminClearNoteBtn" class="action-btn danger-btn">Clear Note</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-wa-panel">
+            <div class="admin-wa-head">
+              <div class="admin-wa-title">
+                <span>WhatsApp Formal Reminder (Unplanned Leave &rarr; ESS)</span>
+                <span id="waDetectedCount" class="admin-wa-badge">0 detected</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;">
+                <button type="button" id="waRefreshBtn" class="action-btn reset-btn">Regenerate</button>
+                <button type="button" id="waCopyBtn" class="action-btn copy-quick-btn">Copy WhatsApp Text</button>
+                <button type="button" id="waSendBtn" class="action-btn wa-btn">Send via WhatsApp</button>
+              </div>
+            </div>
+            <div class="admin-wa-grid">
+              <div class="compare-field">
+                <label for="waDateFilter">Date Scope</label>
+                <select id="waDateFilter" class="filter-select"><option value="all">All Dates (1-31 Dec)</option></select>
+              </div>
+              <div class="compare-field">
+                <label for="waTypeFilter">Unplanned Leave Type</label>
+                <select id="waTypeFilter" class="filter-select">
+                  <option value="ALL">All Unplanned (MC, EL, CL, HL, MSR)</option>
+                  <option value="MC">MC (Medical Certificate)</option>
+                  <option value="EL">EL (Emergency Leave)</option>
+                  <option value="CL">CL (Compassionate Leave)</option>
+                  <option value="HL">HL (Hospitalisation Leave)</option>
+                  <option value="MSR">MSR</option>
+                </select>
+              </div>
+              <div class="compare-field">
+                <label for="waStaffFilter">Target Staff</label>
+                <select id="waStaffFilter" class="filter-select"><option value="ALL">All Detected Staff (Broadcast)</option></select>
+              </div>
+              <div class="compare-field">
+                <label for="waTlSelect">Notify Team Leader</label>
+                <select id="waTlSelect" class="filter-select">
+                  <option value="Team Leader (TL)">Team Leader (TL)</option>
+                  <option value="TL Mohd Ainol">TL Mohd Ainol</option>
+                  <option value="TL Hazim">TL Hazim</option>
+                  <option value="TL Zaidatul">TL Zaidatul</option>
+                </select>
+              </div>
+            </div>
+            <div id="waDetectedChips" class="admin-wa-chips"></div>
+            <textarea id="waMessageOutput" class="admin-wa-textarea" placeholder="Formal WhatsApp reminder message will appear here..."></textarea>
+          </div>
+
+          <div class="admin-log-panel">
+            <div class="admin-log-head">
+              <div class="admin-log-title">
+                <span>Shift Change Log</span>
+                <span id="adminLogCount" class="admin-log-count">0</span>
+              </div>
+              <div class="admin-log-actions">
+                <select id="adminLogFilter" class="filter-select" style="padding:6px 9px;font-size:0.78rem;">
+                  <option value="ALL">All Changes</option>
+                  <option value="SHIFT">Shifts Only</option>
+                </select>
+                <button type="button" id="adminCopyLogBtn" class="action-btn copy-quick-btn">Copy Log</button>
+                <button type="button" id="adminDownloadLogBtn" class="action-btn report-btn">Download .txt</button>
+                <button type="button" id="adminClearLogBtn" class="action-btn danger-btn">Clear Log</button>
+              </div>
+            </div>
+            <div id="adminLogList" class="admin-log-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="compareViewContainer" class="compare-view-container">
+      <div class="compare-toolbar">
+        <div class="compare-mode-row">
+          <div class="compare-title-badge">Compare Staff (Side-by-Side)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="copyCompareTextBtn" class="action-btn copy-quick-btn">Copy Comparison Text</button>
+            <button id="exportCompareImageBtn" class="action-btn export-btn">Export Image</button>
+            <button id="clearCompareBtn" class="action-btn reset-btn">Clear</button>
+          </div>
+        </div>
+        <div class="compare-controls-grid">
+          <div class="compare-field"><label for="cmpStaff1">Staff 1</label><select id="cmpStaff1" class="filter-select"></select></div>
+          <div class="compare-field"><label for="cmpStaff2">Staff 2</label><select id="cmpStaff2" class="filter-select"></select></div>
+          <div class="compare-field"><label for="cmpStaff3">Staff 3 (Optional)</label><select id="cmpStaff3" class="filter-select"></select></div>
+          <div class="compare-field"><label for="cmpStaff4">Staff 4 (Optional)</label><select id="cmpStaff4" class="filter-select"></select></div>
+          <div class="compare-field">
+            <label for="cmpStaffFilter">Highlight Days</label>
+            <select id="cmpStaffFilter" class="filter-select">
+              <option value="all">All 31 Days</option>
+              <option value="diff">Differences Only</option>
+              <option value="same">Same Shift Only</option>
+              <option value="leave">Leave / PH Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="compare-meta-row">
+          <div class="legend-chips" id="compareQuickChips">
+            <span style="font-weight:700;color:#1F2933;">Quick Filter:</span>
+            <button class="legend-chip s-7am" data-quick="7AM">7AM</button>
+            <button class="legend-chip s-8am" data-quick="8AM">8AM</button>
+            <button class="legend-chip s-9am" data-quick="9AM">9AM</button>
+            <button class="legend-chip s-10am" data-quick="10AM">10AM</button>
+            <button class="legend-chip s-11am" data-quick="11AM">11AM</button>
+            <button class="legend-chip s-biz" data-quick="Biz">Biz</button>
+            <button class="legend-chip s-leave" data-quick="LEAVE">Leave</button>
+            <button class="legend-chip s-ph" data-quick="PH">PH</button>
+            <button class="legend-chip s-0" data-quick="OFF">OFF</button>
+          </div>
+        </div>
+      </div>
+      <div id="compareOutputArea"></div>
+    </div>
+
+    <div id="cardsViewContainer" class="cards-view-container">
+      <div class="staff-cards-grid" id="staffCardsGrid"></div>
+      <div class="empty-state" id="cardsEmpty">No matching staff found.</div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card lavender">
+        <div class="kpi-label">Rostered Agents &amp; CCS</div>
+        <div class="kpi-val" id="kpiStaffVal">27 Staff</div>
+        <div class="kpi-sub" id="kpiStaffSub">8 Bangi &bull; 15 HQ (Tkt 16) &bull; 4 CCS</div>
+      </div>
+      <div class="kpi-card mint">
+        <div class="kpi-label">Avg Agents / Day</div>
+        <div class="kpi-val" id="kpiAvgVal">15 / day</div>
+        <div class="kpi-sub" id="kpiAvgSub">Weekday Avg: 17 &bull; Weekend Avg: 9</div>
+      </div>
+      <div class="kpi-card pink">
+        <div class="kpi-label">Team Leaders (Floor Mgr)</div>
+        <div class="kpi-val">3 Leaders</div>
+        <div class="kpi-sub" id="kpiTlSub">Ainol (11d) &bull; Hazim (10d) &bull; Zai (10d)</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModalBackdrop" class="export-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="exportModalTitle">
+    <div class="export-modal">
+      <div class="export-modal-head">
+        <div id="exportModalTitle" class="export-modal-title">Export Filtered Roster Image</div>
+        <button id="exportModalClose" class="export-modal-close" title="Close">&times;</button>
+      </div>
+      <div class="export-modal-controls">
+        <div class="export-options">
+          <label>
+            Format:
+            <select id="exportFormatSelect" class="filter-select" style="padding:5px 9px;font-size:0.8rem;">
+              <option value="png">PNG (Sharpest)</option>
+              <option value="jpeg">JPG (Smaller Size)</option>
+              <option value="webp">WebP (Modern)</option>
+            </select>
+          </label>
+          <label>
+            Layout:
+            <select id="exportColumnsSelect" class="filter-select" style="padding:5px 9px;font-size:0.8rem;">
+              <option value="auto">Auto Columns</option>
+              <option value="1">1 Column (Mobile)</option>
+              <option value="2">2 Columns</option>
+              <option value="3">3 Columns (Wide)</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="exportIncludeLegend" checked /> Include Color Legend</label>
+        </div>
+      </div>
+      <div class="export-preview-wrap"><img id="exportPreviewImg" alt="Exported Roster Preview" /></div>
+      <div class="export-modal-foot">
+        <span id="exportMetaTxt" class="export-meta-txt">Preparing image...</span>
+        <div class="export-btn-group">
+          <button id="exportCopyImgBtn" class="action-btn copy-quick-btn">Copy Image</button>
+          <button id="exportDownloadBtn" class="action-btn export-btn">Download PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tooltipBox" class="tooltip-box"></div>
+  <div id="toastBox" class="toast">Text report copied to clipboard!</div>
+
+  <script>
+    const RAW_HTML_TEMPLATE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+    const DATES = [
+      { d: "1-Dec", day: "Tue" }, { d: "2-Dec", day: "Wed" }, { d: "3-Dec", day: "Thu" },
+      { d: "4-Dec", day: "Fri" }, { d: "5-Dec", day: "Sat" }, { d: "6-Dec", day: "Sun" },
+      { d: "7-Dec", day: "Mon" }, { d: "8-Dec", day: "Tue" }, { d: "9-Dec", day: "Wed" },
+      { d: "10-Dec", day: "Thu" }, { d: "11-Dec", day: "Fri", event: "Keputeraan Sultan Selangor" },
+      { d: "12-Dec", day: "Sat" }, { d: "13-Dec", day: "Sun" }, { d: "14-Dec", day: "Mon" },
+      { d: "15-Dec", day: "Tue" }, { d: "16-Dec", day: "Wed" }, { d: "17-Dec", day: "Thu" },
+      { d: "18-Dec", day: "Fri" }, { d: "19-Dec", day: "Sat" },
+      { d: "20-Dec", day: "Sun", event: "Salary" },
+      { d: "21-Dec", day: "Mon" }, { d: "22-Dec", day: "Tue" }, { d: "23-Dec", day: "Wed" },
+      { d: "24-Dec", day: "Thu" }, { d: "25-Dec", day: "Fri", event: "Christmas" },
+      { d: "26-Dec", day: "Sat" }, { d: "27-Dec", day: "Sun" }, { d: "28-Dec", day: "Mon" },
+      { d: "29-Dec", day: "Tue" }, { d: "30-Dec", day: "Wed" }, { d: "31-Dec", day: "Thu" }
+    ];
+
+    const COL_LETTERS = [
+      "D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z",
+      "AA","AB","AC","AD","AE","AF","AG","AH"
+    ];
+
+// === ROSTER_DATA_START ===
+    let BAKED_TIMESTAMP = 0;
+
+    let DEC26_COMMENTS = {
+      D6:  { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Shuhada (1-Dec)", text: "AYAH WARDED" },
+      D12: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Zaid (1-Dec)", text: "FORCE URL" },
+      D17: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Adib (1-Dec)", text: "AL REJECTED: EXCEED 3 AGENTS (Reply: Special approval 27/11/26)" },
+      D27: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Alif Zikry (1-Dec)", text: "FORCE URL" },
+      D29: { author: "SITI ZAKIAH BINTI HAMID", staff: "Batrisyia (1-Dec)", text: "High Fever" },
+      E6:  { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Shuhada (2-Dec)", text: "AYAH WARDED" },
+      E7:  { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Muzaffar (2-Dec)", text: "FORCE AL" },
+      E8:  { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Shasya (2-Dec)", text: "Anak kurang sihat (demam selesema)" },
+      E27: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Alif Zikry (2-Dec)", text: "FORCE AL" },
+      E41: { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Aliff Khandi (2-Dec)", text: "Anak sulong influenza A, lil’ baby demam panas & wife sudah mula ada symptom (sakit badan & demam)" },
+      F12: { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Zaid (3-Dec)", text: "Isteri kerja, tiada orang lain boleh jaga baby demam influenza" },
+      F21: { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Faiz (3-Dec)", text: "Batuk, demam & sakit tekak (will proceed with influenza test since an on and off fever since Monday)" },
+      F41: { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Aliff Khandi (3-Dec)", text: "Anak sulong influenza A, lil’ baby demam panas & wife sudah mula ada symptom (sakit badan & demam)" },
+      G41: { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Aliff Khandi (4-Dec)", text: "Anak sulong influenza A, lil’ baby demam panas & wife sudah mula ada symptom (sakit badan & demam)" },
+      H6:  { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Shuhada (5-Dec)", text: "SWAP WITH DALILAH" },
+      H9:  { author: "ZAIDATUL AFIQAH BINTI ZULKARNAIN", staff: "Ashikhin (5-Dec)", text: "UPL - Sakit senggugut" },
+      H11: { author: "NUR DALILAH BINTI MOHD ZAMRI", staff: "Dalilah (5-Dec)", text: "Swap od with shu" },
+      H21: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Faiz (5-Dec)", text: "SWAP WITH NADIA" },
+      H24: { author: "MOHAMMAD AL ASRAFF BIN ANNIE", staff: "Sharifah Nadia (5-Dec)", text: "SWAP OD WITH FAIZ" },
+      H43: { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Amirul Asyraf (5-Dec)", text: "migraine vertigo" },
+      I6:  { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Shuhada (6-Dec)", text: "SWAP WITH DALILAH" },
+      I11: { author: "NUR DALILAH BINTI MOHD ZAMRI", staff: "Dalilah (6-Dec)", text: "Swap od with shu" },
+      I29: { author: "NIK NUR BATRISYIA BINTI NIK MOHD IZANI", staff: "Batrisyia (6-Dec)", text: "SWAPPED OD WITH NADWA" },
+      I43: { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Amirul Asyraf (6-Dec)", text: "migraine vertigo" },
+      J8:  { author: "MOHD AINOL ADLI BIN ABDUL RAHMAN", staff: "Shasya (7-Dec)", text: "Anak demam panas, batuk2 tak boleh tidur sampai 4am" },
+      J16: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Natasya (7-Dec)", text: "AL REJECTED: EXCEED 3 AGENTS (Reply: Special approval 27/11/26)" },
+      M16: { author: "YUSRINA NATASYA ATIQA BINTI YUSRI AZMAN", staff: "Natasya (10-Dec)", text: "HALF DAY AL" },
+      P17: { author: "MUHAMAD ADIB BIN YAZID", staff: "Adib (13-Dec)", text: "Swap with Asraff" },
+      P18: { author: "MUHAMAD ADIB BIN YAZID", staff: "Asraff (13-Dec)", text: "Swap with Adib" },
+      R16: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Natasya (15-Dec)", text: "SDA'S INITIATIVE - WORK DURING WEEKEND DUE TO INSUFFICIENT STAFF" },
+      V43: { author: "AMIRUL ASYRAF BIN MOHAMMAD FADZIL", staff: "Amirul Asyraf (19-Dec)", text: "Swap Off Day w Yusrina, Nash approved" },
+      W43: { author: "AMIRUL ASYRAF BIN MOHAMMAD FADZIL", staff: "Amirul Asyraf (20-Dec)", text: "swap Off Day w Yusrina, Nash approved" },
+      AB17:{ author: "ALIF ZIKRY BIN ZABIDI", staff: "Adib (25-Dec)", text: "SWAP PH WITH ADIB" },
+      AB20:{ author: "AMIR NURDIN BIN AHMAD BHARI", staff: "Amir Nurdin (25-Dec)", text: "SWAP PH WITH SNADIA" },
+      AB27:{ author: "ALIF ZIKRY BIN ZABIDI", staff: "Alif Zikry (25-Dec)", text: "SWAP PH WITH ADIB" },
+      AC10:{ author: "IQMAL SHAFIQ BIN JAAFAR", staff: "Iqmal (26-Dec)", text: "SWAP WITH ADAM" },
+      AC20:{ author: "AMIR NURDIN BIN AHMAD BHARI", staff: "Amir Nurdin (26-Dec)", text: "SWAP OFFDAY WITH FAIZ" },
+      AC23:{ author: "IQMAL SHAFIQ BIN JAAFAR", staff: "Adam Muzni (26-Dec)", text: "SWAP WITH IQMAL" },
+      AD20:{ author: "AMIR NURDIN BIN AHMAD BHARI", staff: "Amir Nurdin (27-Dec)", text: "SWAP OFFDAY WITH FAIZ" },
+      AE6: { author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Shuhada (28-Dec)", text: "AL REJECTED: EXCEED 3 AGENTS" },
+      AE20:{ author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Amir Nurdin (28-Dec)", text: "AL REJECTED: EXCEED 3 AGENTS" },
+      AG12:{ author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Zaid (30-Dec)", text: "AL REJECTED: EXCEED 3 AGENTS" },
+      AH12:{ author: "MUHAMMAD ARIS AIZAT BIN ABDULLAH", staff: "Zaid (31-Dec)", text: "AL REJECTED: EXCEED 3 AGENTS" }
+    };
+
+    let MAIN_ROSTER_ROWS = [
+      { row: 6, group: "BANGI", name: "Shuhada",
+        days: ["CL","CL","8AM","OFF","9AM","11AM","OFF","9AM","7AM","10AM","7AM","OFF","OFF","9AM","11AM","9AM","10AM","9AM","OFF","OFF","9AM","8AM","7AM","9AM","PH","OFF","OFF","11AM","9AM","9AM","11AM"],
+        stats: [4,3,2,9,2,8,20,2,0,0,0,0,0,0,2,0,0,0,0,0,30] },
+      { row: 7, group: "BANGI", name: "Muzaffar",
+        days: ["8AM","AL","11AM","9AM","OFF","OFF","AL","10AM","9AM","9AM","11AM","OFF","OFF","9AM","7AM","11AM","9AM","9AM","OFF","OFF","7AM","11AM","8AM","7AM","PH","OFF","OFF","AL/RL","11AM","11AM","10AM"],
+        stats: [6,3,2,6,2,8,19,2,0,2,0,0,0,0,0,0,0,0,0,0,29] },
+      { row: 8, group: "BANGI", name: "Shasya",
+        days: ["11AM","EL","9AM","10AM","OFF","OFF","EL","8AM","11AM","9AM","10AM","OFF","OFF","11AM","9AM","8AM","9AM","7AM","OFF","OFF","7AM","9AM","11AM","11AM","9AM","OFF","OFF","AL","AL","AL","AL"],
+        stats: [5,2,2,6,2,8,17,6,0,4,0,2,0,0,0,0,0,0,0,0,31] },
+      { row: 9, group: "BANGI", name: "Ashikhin",
+        days: ["8AM","9AM","OFF","OFF","MC","9AM","7AM","7AM","9AM","OFF","9AM","11AM","9AM","10AM","7AM","OFF","OFF","11AM","9AM","11AM","9AM","8AM","OFF","OFF","9AM","9AM","11AM","9AM","9AM","OFF","9AM"],
+        stats: [4,3,2,12,1,8,22,1,0,0,0,0,0,0,0,0,0,0,1,0,31] },
+      { row: 10, group: "BANGI BIZ", name: "Iqmal - AGRONETBIZ Hotline",
+        days: ["Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","Biz","OFF","OFF","AL","Biz","Biz","OFF","PH","11AM","OFF","11AM","Biz","Biz","Biz"],
+        stats: [2,0,0,0,0,8,2,1,0,1,0,0,0,0,0,0,0,0,0,0,11] },
+      { row: 11, group: "BANGI", name: "Dalilah",
+        days: ["AL","OFF","AL","AL","OFF","OFF","AL","7AM","11AM","9AM","PH","11AM","9AM","8AM","9AM","8AM","OFF","OFF","11AM","9AM","7AM","10AM","7AM","OFF","PH","9AM","11AM","9AM","OFF","OFF","11AM"],
+        stats: [5,3,2,6,1,8,17,4,0,4,0,0,0,0,0,0,0,0,0,0,29] },
+      { row: 12, group: "BANGI", name: "Zaid",
+        days: ["URL","11AM","EL","11AM","OFF","OFF","9AM","7AM","7AM","10AM","11AM","OFF","OFF","9AM","9AM","10AM","9AM","0.5 AL","OFF","OFF","Biz","9AM","7AM","Biz","11AM","OFF","OFF","Biz","9AM","11AM","8AM"],
+        stats: [5,3,1,6,2,8,17,1,0,0,0,1,0,0,0,0,0,0,0,0,26] },
+      { row: 13, group: "BANGI", name: "Ahmad Mujahid",
+        days: ["11AM","9AM","OFF","9AM","9AM","11AM","9AM","9AM","OFF","OFF","7AM","9AM","11AM","8AM","OFF","OFF","10AM","7AM","11AM","11AM","OFF","RL","9AM","7AM","PH","11AM","9AM","8AM","10AM","OFF","OFF"],
+        stats: [6,3,2,8,2,8,21,1,0,0,0,0,0,1,0,0,0,0,0,0,30] },
+      { row: 15, group: "HQ", name: "Wahida",
+        days: ["MG","MG","MG","MG","OFF","OFF","AL","AL","AL","AL","AL","OFF","OFF","7AM","11AM","11AM","8AM","Biz","OFF","OFF","11AM","9AM","10AM","11AM","PH","OFF","OFF","7AM","11AM","8AM","7AM"],
+        stats: [5,3,2,1,1,8,12,5,0,5,0,0,0,0,0,0,0,0,0,0,25] },
+      { row: 16, group: "HQ", name: "Natasya",
+        days: ["10AM","11AM","9AM","7AM","OFF","OFF","URL","11AM","8AM","0.5 AL","AL","OFF","OFF","AL","WFH","10AM","7AM","OFF","11AM","9AM","11AM","OFF","11AM","9AM","PH","OFF","OFF","7AM","8AM","Biz","Biz"],
+        stats: [5,3,2,3,2,8,15,2,0,2,0,0,0,0,0,0,0,0,0,0,25] },
+      { row: 17, group: "HQ", name: "Adib",
+        days: ["7AM","7AM","OFF","11AM","11AM","9AM","OFF","OFF","11AM","8AM","11AM","9AM","OFF","AL","AL","AL","OFF","10AM","9AM","11AM","OFF","OFF","10AM","8AM","9AM","11AM","9AM","OFF","7AM","AL","AL"],
+        stats: [6,3,2,5,2,8,18,5,0,5,0,0,0,0,0,0,0,0,0,0,31] },
+      { row: 18, group: "HQ", name: "Asraff",
+        days: ["AL","7AM","10AM","7AM","OFF","OFF","11AM","11AM","9AM","7AM","8AM","OFF","11AM","9AM","OFF","11AM","8AM","AL","OFF","OFF","9AM","10AM","AL","AL","PH","OFF","OFF","AL","AL","11AM","9AM"],
+        stats: [5,3,2,4,2,8,16,6,0,6,0,0,0,0,0,0,0,0,0,0,30] },
+      { row: 19, group: "HQ", name: "Sapira",
+        days: ["9AM","8AM","11AM","9AM","OFF","OFF","11AM","9AM","9AM","7AM","11AM","OFF","OFF","7AM","11AM","9AM","7AM","9AM","OFF","OFF","8AM","11AM","9AM","9AM","PH","OFF","OFF","10AM","11AM","9AM","10AM"],
+        stats: [6,3,2,9,2,8,22,0,0,0,0,0,0,0,0,0,0,0,0,0,30] },
+      { row: 20, group: "HQ", name: "Amir Nurdin",
+        days: ["9AM","OFF","7AM","11AM","9AM","9AM","10AM","OFF","OFF","11AM","8AM","11AM","9AM","OFF","OFF","7AM","11AM","10AM","11AM","9AM","OFF","9AM","9AM","11AM","PH","OFF","OFF","8AM","7AM","AL","AL"],
+        stats: [6,3,2,7,2,8,20,2,0,2,0,0,0,0,0,0,0,0,0,0,30] },
+      { row: 21, group: "HQ", name: "Faiz",
+        days: ["9AM","OFF","MC","8AM","11AM","OFF","9AM","11AM","10AM","7AM","9AM","OFF","OFF","11AM","8AM","7AM","9AM","11AM","OFF","OFF","11AM","9AM","11AM","OFF","PH","9AM","9AM","9AM","9AM","7AM","OFF"],
+        stats: [6,3,2,9,1,8,21,1,0,0,0,0,0,0,0,0,0,0,1,0,30] },
+      { row: 22, group: "HQ BIZ", name: "Aziella - AGRONETBIZ Hotline",
+        days: ["Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","RL","OFF","OFF","Biz","Biz","Biz","Biz","PH","OFF","OFF","Biz","Biz","Biz","Biz"],
+        stats: [0,0,0,0,0,8,0,1,0,0,0,0,0,1,0,0,0,0,0,0,9] },
+      { row: 23, group: "HQ", name: "Adam Muzni",
+        days: ["7AM","7AM","9AM","OFF","9AM","11AM","8AM","OFF","OFF","11AM","9AM","9AM","11AM","OFF","OFF","9AM","11AM","9AM","9AM","AL","OFF","OFF","AL","AL","PH","OFF","11AM","9AM","8AM","7AM","9AM"],
+        stats: [5,3,2,9,0,8,19,3,0,3,0,0,0,0,0,0,0,0,0,0,30] },
+      { row: 24, group: "HQ", name: "Sharifah Nadia",
+        days: ["11AM","8AM","7AM","OFF","OFF","9AM","11AM","9AM","9AM","OFF","OFF","9AM","11AM","9AM","9AM","OFF","OFF","8AM","9AM","9AM","10AM","7AM","OFF","10AM","11AM","11AM","9AM","7AM","OFF","9AM","11AM"],
+        stats: [6,3,2,10,2,8,23,0,0,0,0,0,0,0,0,0,0,0,0,0,31] },
+      { row: 25, group: "HQ", name: "Amir Syahmi",
+        days: ["9AM","11AM","9AM","7AM","OFF","OFF","8AM","9AM","10AM","8AM","URL","OFF","OFF","11AM","10AM","7AM","9AM","11AM","OFF","OFF","9AM","11AM","9AM","9AM","PH","OFF","OFF","11AM","11AM","9AM","7AM"],
+        stats: [6,3,2,8,2,8,21,0,0,0,0,0,0,0,0,0,0,0,0,0,29] },
+      { row: 26, group: "HQ BIZ", name: "Auni - AGRONETBIZ Hotline",
+        days: ["Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","PH","OFF","OFF","Biz","Biz","Biz","Biz"],
+        stats: [0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8] },
+      { row: 27, group: "HQ", name: "Alif Zikry",
+        days: ["URL","AL","AL","AL","OFF","OFF","ML","ML","ML","ML","ML","OFF","OFF","11AM","11AM","9AM","11AM","8AM","OFF","OFF","BL","BL","BL","BL","PH","OFF","OFF","BL","AL","11AM","9AM"],
+        stats: [4,0,1,2,0,8,7,14,0,4,5,0,0,0,0,0,5,0,0,0,29] },
+      { row: 28, group: "HQ", name: "Fatin Nadwa",
+        days: ["9AM","10AM","11AM","9AM","OFF","9AM","9AM","OFF","8AM","11AM","9AM","OFF","OFF","9AM","8AM","9AM","7AM","9AM","OFF","OFF","9AM","7AM","11AM","11AM","9AM","OFF","OFF","11AM","9AM","10AM","7AM"],
+        stats: [5,3,2,11,2,8,23,0,0,0,0,0,0,0,0,0,0,0,0,0,31] },
+      { row: 29, group: "HQ", name: "Batrisyia",
+        days: ["MC","OFF","7AM","9AM","11AM","OFF","9AM","11AM","11AM","9AM","OFF","9AM","9AM","7AM","9AM","OFF","OFF","11AM","9AM","11AM","8AM","OFF","OFF","8AM","9AM","9AM","9AM","OFF","7AM","10AM","9AM"],
+        stats: [5,3,2,11,1,8,22,1,0,0,0,0,0,0,0,0,0,0,1,0,31] }
+    ];
+
+    let CCS_TL_ROWS = [
+      { row: 41, group: "CCS", name: "Aliff Khandi",
+        days: ["URL","EL","EL","EL","OFF","OFF","11AM","10AM","7AM","9AM","7AM","OFF","OFF","9AM","10AM","9AM","11AM","AL","OFF","OFF","AL","11AM","8AM","7AM","11AM","OFF","OFF","9AM","10AM","9AM","8AM"],
+        stats: [4,3,2,5,3,8,17,5,0,2,0,3,0,0,0,0,0,0,0,0,30] },
+      { row: 42, group: "CCS", name: "Syamil",
+        days: ["11AM","10AM","9AM","11AM","OFF","OFF","7AM","8AM","9AM","11AM","9AM","OFF","OFF","10AM","7AM","11AM","9AM","7AM","OFF","OFF","11AM","9AM","9AM","10AM","9AM","OFF","OFF","10AM","9AM","8AM","9AM"],
+        stats: [5,3,2,9,4,8,23,0,0,0,0,0,0,0,0,0,0,0,0,0,31] },
+      { row: 43, group: "CCS", name: "Amirul Asyraf",
+        days: ["7AM","9AM","OFF","8AM","MC","MC","10AM","OFF","OFF","9AM","10AM","11AM","9AM","BL","BL","BL","BL","BL","OFF","OFF","10AM","7AM","OFF","9AM","11AM","9AM","11AM","OFF","OFF","7AM","11AM"],
+        stats: [4,3,1,5,3,8,16,7,0,0,5,0,0,0,0,0,0,0,2,0,31] },
+      { row: 44, group: "CCS BIZ", name: "Azwan - AGRONETBIZ Hotline",
+        days: ["Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","Biz","OFF","OFF","Biz","Biz","Biz","Biz","PH","OFF","OFF","Biz","Biz","AL","AL"],
+        stats: [0,0,0,0,0,8,0,2,0,2,0,0,0,0,0,0,0,0,0,0,10] },
+      { row: 52, group: "TL", name: "Hazim",
+        days: ["AL","11AM","9AM","11AM","OFF","OFF","11AM","9AM","9AM","9AM","10AM","OFF","OFF","AL","11AM","9AM","10AM","11AM","OFF","OFF","AL","9AM","11AM","11AM","9AM","OFF","OFF","AL","11AM","9AM","9AM"],
+        stats: [8,0,0,9,2,8,19,4,0,4,0,0,0,0,0,0,0,0,0,0,31] },
+      { row: 53, group: "TL", name: "Zaidatul",
+        days: ["9AM","OFF","OFF","9AM","11AM","9AM","AL","OFF","OFF","11AM","PH","9AM","11AM","11AM","OFF","OFF","11AM","10AM","9AM","9AM","11AM","OFF","OFF","10AM","11AM","11AM","9AM","AL","AL","AL","AL"],
+        stats: [8,0,0,7,2,8,17,5,0,5,0,0,0,0,0,0,0,0,0,0,30] },
+      { row: 54, group: "TL", name: "Mohd Ainol",
+        days: ["11AM","9AM","9AM","URL","OFF","OFF","9AM","11AM","11AM","10AM","11AM","OFF","OFF","9AM","9AM","11AM","9AM","9AM","OFF","OFF","9AM","11AM","9AM","9AM","PH","OFF","OFF","9AM","9AM","11AM","11AM"],
+        stats: [8,0,0,12,1,8,21,0,0,0,0,0,0,0,0,0,0,0,0,0,29] }
+    ];
+
+    let FLOOR_MANAGER_ROWS = [
+      { label: "Floor Manager FULL DAY", days: ["Zai","Ainol","Hazim","Zai","Zai","Zai","Ainol","Hazim","Hazim","Hazim","Hazim","Zai","Zai","Ainol","Ainol","Hazim","Ainol","Ainol","Zai","Zai","Ainol","Hazim","Ainol","Ainol","Hazim","Zai","Zai","Ainol","Ainol","Hazim","Hazim"] },
+      { label: "Floor Manager TEMPORARY (9-10am)", days: Array(31).fill("") },
+      { label: "Floor Manager TEMPORARY (9-11am)", days: Array(31).fill("") },
+      { label: "Floor Manager TEMPORARY (5-7pm)", days: ["Ainol","Hazim","","Hazim","","","Hazim","Ainol","Ainol","Zai","","","","Zai","Hazim","Ainol","Zai","Hazim","","","Zai","Ainol","Hazim","Hazim","Zai","","","","Hazim","Ainol","Ainol"] },
+      { label: "Floor Manager TEMPORARY (6-7pm)", days: ["","","","","","","","","","","Ainol","","","","","","","","","","","","","","","","","","","",""] }
+    ];
+
+    let ADMIN_CHANGE_LOGS = [];
+// === ROSTER_DATA_END ===
+
+    const STORAGE_KEY = "dec2026_roster_admin_v1";
+    const ADMIN_PASSWORD = "0123";
+    const DEFAULT_AUTHOR = "MOHD AINOL ADLI BIN ABDUL RAHMAN";
+    // URL, BL, AL, MG are planned leave; MC, EL, CL, HL, MSR are unplanned leave
+    const UNPLANNED_LEAVE_CODES = ["MC", "EL", "CL", "HL", "MSR"];
+
+    function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    const DEFAULT_DATA_SNAPSHOT = deepClone({
+      DEC26_COMMENTS,
+      MAIN_ROSTER_ROWS,
+      CCS_TL_ROWS,
+      FLOOR_MANAGER_ROWS,
+      ADMIN_CHANGE_LOGS
+    });
+
+    let lastSavedAt = 0;
+
+    function getPcNow() { return new Date(); }
+
+    function getPcGreeting() {
+      const hr = getPcNow().getHours();
+      if (hr < 12) return "Good Morning";
+      if (hr < 18) return "Good Afternoon";
+      return "Good Evening";
+    }
+
+    function detectPcDec2026Index() {
+      const now = getPcNow();
+      return (now.getFullYear() === 2026 && now.getMonth() === 11) ? now.getDate() - 1 : -1;
+    }
+
+    function updatePcClock() {
+      const now = getPcNow();
+      const dateStr = now.toLocaleDateString("en-MY", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+      const timeStr = now.toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+      const el = document.getElementById("pcClockText");
+      if (el) el.textContent = `PC: ${dateStr} • ${timeStr}`;
+      const adminBackupEl = document.getElementById("adminBackupPcTime");
+      if (adminBackupEl) adminBackupEl.textContent = `Detected PC Time: ${dateStr}, ${timeStr}`;
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return false;
+        if (!Array.isArray(parsed.MAIN_ROSTER_ROWS) || !Array.isArray(parsed.CCS_TL_ROWS) || !Array.isArray(parsed.FLOOR_MANAGER_ROWS)) return false;
+        if (Number(parsed.updatedAt || 0) > BAKED_TIMESTAMP) {
+          DEC26_COMMENTS = parsed.DEC26_COMMENTS || {};
+          MAIN_ROSTER_ROWS = parsed.MAIN_ROSTER_ROWS;
+          CCS_TL_ROWS = parsed.CCS_TL_ROWS;
+          FLOOR_MANAGER_ROWS = parsed.FLOOR_MANAGER_ROWS;
+          ADMIN_CHANGE_LOGS = Array.isArray(parsed.ADMIN_CHANGE_LOGS) ? parsed.ADMIN_CHANGE_LOGS : [];
+          lastSavedAt = Number(parsed.updatedAt || 0);
+          return true;
+        }
+      } catch (e) {
+        console.warn("Unable to load localStorage roster:", e);
+      }
+      return false;
+    }
+
+    function saveToLocalStorage(showFeedback) {
+      try {
+        const now = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          updatedAt: now, bakedAt: BAKED_TIMESTAMP, DEC26_COMMENTS, MAIN_ROSTER_ROWS, CCS_TL_ROWS, FLOOR_MANAGER_ROWS, ADMIN_CHANGE_LOGS
+        }));
+        lastSavedAt = now;
+        updateAdminSaveStatus();
+        if (showFeedback) showToast("Saved to browser localStorage!");
+        return true;
+      } catch (e) {
+        if (showFeedback) showToast("Browser localStorage save failed.");
+        return false;
+      }
+    }
+
+    function updateAdminSaveStatus() {
+      const el = document.getElementById("adminSaveStatus");
+      if (!el) return;
+      if (lastSavedAt > 0) {
+        const t = new Date(lastSavedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        el.textContent = `Saved in Browser (${t})`;
+        el.classList.add("saved");
+      } else if (BAKED_TIMESTAMP > 0) {
+        const d = new Date(BAKED_TIMESTAMP).toLocaleDateString("en-MY", { day: "2-digit", month: "short" });
+        el.textContent = `Loaded from saved HTML (${d})`;
+        el.classList.add("saved");
+      } else {
+        el.textContent = "Using file default";
+        el.classList.remove("saved");
+      }
+    }
+
+    function getAllStaff() {
+      return [...MAIN_ROSTER_ROWS.filter(r => !r.type), ...CCS_TL_ROWS.filter(r => !r.type)];
+    }
+
+    function getStaffSections() {
+      return [
+        { label: "BANGI", items: MAIN_ROSTER_ROWS.filter(r => !r.type && r.group.startsWith("BANGI")) },
+        { label: "HQ (Tingkat 16)", items: MAIN_ROSTER_ROWS.filter(r => !r.type && r.group.startsWith("HQ")) },
+        { label: "CCS", items: CCS_TL_ROWS.filter(r => !r.type && r.group.startsWith("CCS")) },
+        { label: "Team Leader", items: CCS_TL_ROWS.filter(r => !r.type && r.group === "TL") }
+      ];
+    }
+
+    function isLeaveCode(val) {
+      return ["AL","0.5 AL","AL/RL","RL","URL","BL","ML","CL","HL","MC","EL","MG","MRG","PL","H","MSR"].includes(String(val || "").trim());
+    }
+
+    function getShiftClass(val) {
+      const v = String(val || "").trim();
+      if (!v) return "";
+      if (v === "7AM") return "s-7am";
+      if (v === "8AM") return "s-8am";
+      if (v === "9AM") return "s-9am";
+      if (v === "10AM") return "s-10am";
+      if (v === "11AM") return "s-11am";
+      if (v === "0" || v === "OFF") return "s-0";
+      if (v === "Biz") return "s-biz";
+      if (v === "PH") return "s-ph";
+      if (v === "WFH" || v === "T") return "s-wfh";
+      if (v === "ML" || v === "MC") return "s-ml";
+      if (isLeaveCode(v)) return "s-leave";
+      return "s-0";
+    }
+
+    function isOnDutyShift(val) {
+      const s = String(val || "").trim();
+      return !!s && !isLeaveCode(s) && s !== "0" && s !== "OFF" && s !== "PH";
+    }
+
+    function matchesShiftFilter(shiftVal, filterVal) {
+      const s = String(shiftVal || "").trim();
+      if (!s) return false;
+      if (filterVal === "LEAVE") return isLeaveCode(s);
+      if (filterVal === "WORKING") return isOnDutyShift(s);
+      return s === filterVal;
+    }
+
+    function getStaffRole(group) {
+      const g = String(group || "").toUpperCase();
+      if (g === "TL") return "TL";
+      if (g.startsWith("CCS")) return "CCS";
+      return "Agent";
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function getFloorManagerSummaryParts(item) {
+      const lower = item.name.toLowerCase();
+      const shortKey = lower.includes("ainol") ? "ainol" : lower.includes("hazim") ? "hazim" : lower.includes("zai") ? "zai" : null;
+      if (!shortKey) return [];
+      const fmParts = [];
+      FLOOR_MANAGER_ROWS.forEach(fm => {
+        const count = fm.days.filter(d => d && d.toLowerCase() === shortKey).length;
+        if (count > 0) fmParts.push(`${fm.label.replace("Floor Manager ", "")}: ${count}d`);
+      });
+      return fmParts;
+    }
+
+    function classifyStatBucket(val, isBizStaff) {
+      const s = String(val || "").trim();
+      if (!s) return null;
+      if (s === "OFF" || s === "0") return "off";
+      if (["7AM", "8AM", "9AM", "10AM", "11AM", "WFH", "T"].includes(s)) return "work";
+      if (s === "Biz") return isBizStaff ? null : "work";
+      if (["AL", "AL/RL", "RL", "BL", "ML", "CL", "EL", "HL", "MG", "MRG", "MC", "PL", "H", "MSR"].includes(s)) return "leave";
+      return null;
+    }
+
+    function updateStaffStatDelta(item, oldVal, newVal) {
+      const isBiz = String(item.group || "").includes("BIZ");
+      const oldB = classifyStatBucket(oldVal, isBiz);
+      const newB = classifyStatBucket(newVal, isBiz);
+      if (oldB === newB) return;
+
+      if (oldB === "off") item.stats[5] = Math.max(0, (item.stats[5] || 0) - 1);
+      if (oldB === "work") item.stats[6] = Math.max(0, (item.stats[6] || 0) - 1);
+      if (oldB === "leave") item.stats[7] = Math.max(0, (item.stats[7] || 0) - 1);
+      if (newB === "off") item.stats[5] = (item.stats[5] || 0) + 1;
+      if (newB === "work") item.stats[6] = (item.stats[6] || 0) + 1;
+      if (newB === "leave") item.stats[7] = (item.stats[7] || 0) + 1;
+    }
+
+    function updateKpiSummary() {
+      const staffAgents = getAllStaff().filter(s => s.group !== "TL");
+      const bangiCount = staffAgents.filter(s => s.group.startsWith("BANGI")).length;
+      const hqCount = staffAgents.filter(s => s.group.startsWith("HQ")).length;
+      const ccsCount = staffAgents.filter(s => s.group.startsWith("CCS")).length;
+
+      document.getElementById("kpiStaffVal").textContent = `${staffAgents.length} Staff`;
+      document.getElementById("kpiStaffSub").textContent = `${bangiCount} Bangi • ${hqCount} HQ (Tkt 16) • ${ccsCount} CCS`;
+
+      let totalWork = 0, weekdayWork = 0, weekendWork = 0;
+      DATES.forEach((dt, idx) => {
+        const isWeekend = dt.day === "Sat" || dt.day === "Sun";
+        staffAgents.forEach(s => {
+          const v = String(s.days[idx] || "").trim();
+          const isBizStaff = s.group.includes("BIZ");
+          if (["7AM","8AM","9AM","10AM","11AM","WFH","T"].includes(v) || (v === "Biz" && !isBizStaff)) {
+            totalWork++;
+            if (isWeekend) weekendWork++;
+            else weekdayWork++;
+          }
+        });
+      });
+
+      document.getElementById("kpiAvgVal").textContent = `${Math.round(totalWork / 29)} / day`;
+      document.getElementById("kpiAvgSub").textContent = `Weekday Avg: ${Math.round(weekdayWork / 21.3)} • Weekend Avg: ${Math.round(weekendWork / 8)}`;
+
+      const fullFm = FLOOR_MANAGER_ROWS[0] ? FLOOR_MANAGER_ROWS[0].days : [];
+      document.getElementById("kpiTlSub").textContent =
+        `Ainol (${fullFm.filter(x => x === "Ainol").length}d) • Hazim (${fullFm.filter(x => x === "Hazim").length}d) • Zai (${fullFm.filter(x => x === "Zai").length}d)`;
+    }
+
+    function buildStaffCardHtml(item, extraDayClasses) {
+      const cleanName = item.name.replace(" - AGRONETBIZ Hotline", "");
+      const hotBadge = item.group.includes("BIZ") ? `<span class="name-hotline">Agronetbiz</span>` : "";
+
+      const calBoxes = item.days.map((val, idx) => {
+        const cObj = DEC26_COMMENTS[COL_LETTERS[idx] + item.row];
+        const commentAttr = cObj ? `data-comment="${escapeHtml(cObj.text)}" data-author="${escapeHtml(cObj.author)}" data-staff="${escapeHtml(cObj.staff)}"` : "";
+        const dot = cObj ? `<span class="comment-dot"></span>` : "";
+        const cmpClass = extraDayClasses && extraDayClasses[idx] ? extraDayClasses[idx] : "";
+        return `<div class="cal-day-box ${cObj ? "has-comment" : ""} ${cmpClass}" data-date-idx="${idx}" data-shift="${escapeHtml(val)}" ${commentAttr}>
+          <span class="cal-date-lbl">${DATES[idx].d.replace("-Dec", "")} ${DATES[idx].day.slice(0,2)}</span>
+          <span class="shift-pill ${getShiftClass(val)}">${escapeHtml(val)}${dot}</span>
+        </div>`;
+      }).join("");
+
+      const fmParts = getFloorManagerSummaryParts(item);
+      const fmHtml = fmParts.length ? `<div class="staff-card-fm"><strong>Floor Mgr:</strong> ${fmParts.join(" &bull; ")}</div>` : "";
+
+      return `<div class="staff-card" data-row-num="${item.row}">
+        <div class="staff-card-head">
+          <div>
+            <div class="staff-card-name">${escapeHtml(cleanName)}${hotBadge}</div>
+            <div class="staff-card-meta">Work: <strong>${item.stats[6]}d</strong> &bull; Off: <strong>${item.stats[5]}d</strong> &bull; Leave: <strong>${item.stats[7]}d</strong></div>
+          </div>
+          <span class="staff-card-unit">${escapeHtml(item.group)}</span>
+        </div>
+        <div class="staff-card-cal">${calBoxes}</div>
+        ${fmHtml}
+      </div>`;
+    }
+
+    function renderMobileCards() {
+      document.getElementById("staffCardsGrid").innerHTML = getAllStaff().map(item => buildStaffCardHtml(item)).join("");
+    }
+
+    function buildStaffOptgroups(targetSelect, includeNoneOption, sections) {
+      targetSelect.innerHTML = "";
+      if (includeNoneOption) {
+        const noneOpt = document.createElement("option");
+        noneOpt.value = "";
+        noneOpt.textContent = "— None —";
+        targetSelect.appendChild(noneOpt);
+      }
+      sections.forEach(sec => {
+        const og = document.createElement("optgroup");
+        og.label = sec.label;
+        sec.items.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = String(item.row);
+          opt.textContent = `${formatReportName(item.name)} [${item.group}]`;
+          og.appendChild(opt);
+        });
+        targetSelect.appendChild(og);
+      });
+    }
+
+    function populateNameControls() {
+      const sel = document.getElementById("nameFilter");
+      const prevNameVal = sel.value || "all";
+      sel.innerHTML = `<option value="all">Choose Staff: All (${getAllStaff().length})</option>`;
+      const datalist = document.getElementById("staffNameList");
+      datalist.innerHTML = "";
+      const sections = getStaffSections();
+
+      sections.forEach(sec => {
+        const og = document.createElement("optgroup");
+        og.label = sec.label;
+        sec.items.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = String(item.row);
+          opt.textContent = formatReportName(item.name);
+          og.appendChild(opt);
+
+          const dlOpt = document.createElement("option");
+          dlOpt.value = item.name.replace(" - AGRONETBIZ Hotline", "");
+          datalist.appendChild(dlOpt);
+        });
+        sel.appendChild(og);
+      });
+      sel.value = prevNameVal;
+
+      const cmp1 = document.getElementById("cmpStaff1");
+      const cmp2 = document.getElementById("cmpStaff2");
+      const cmp3 = document.getElementById("cmpStaff3");
+      const cmp4 = document.getElementById("cmpStaff4");
+      const prevCmp = [cmp1.value || "6", cmp2.value || "7", cmp3.value || "", cmp4.value || ""];
+
+      buildStaffOptgroups(cmp1, false, sections);
+      buildStaffOptgroups(cmp2, false, sections);
+      buildStaffOptgroups(cmp3, true, sections);
+      buildStaffOptgroups(cmp4, true, sections);
+      [cmp1.value, cmp2.value, cmp3.value, cmp4.value] = prevCmp;
+
+      const adminSel = document.getElementById("adminStaffSelect");
+      if (adminSel) {
+        const prevAdmin = adminSel.value || "6";
+        buildStaffOptgroups(adminSel, false, sections);
+        adminSel.value = prevAdmin;
+      }
+    }
+
+    function populateDateDropdown() {
+      const sel = document.getElementById("dateFilter");
+      const cmpFilter = document.getElementById("cmpStaffFilter");
+      const fmDateSel = document.getElementById("adminFmDate");
+      const waDateSel = document.getElementById("waDateFilter");
+      const cmpDateGroup = document.createElement("optgroup");
+      cmpDateGroup.label = "Specific Date";
+
+      const pcDecIdx = detectPcDec2026Index();
+
+      DATES.forEach((dt, idx) => {
+        const todayTag = idx === pcDecIdx ? " [TODAY]" : "";
+        const label = `${dt.d} (${dt.day})${dt.event ? " - " + dt.event : ""}${todayTag}`;
+
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `Date: ${label}`;
+        sel.appendChild(opt);
+
+        const cmpOpt = document.createElement("option");
+        cmpOpt.value = `date:${idx}`;
+        cmpOpt.textContent = label;
+        cmpDateGroup.appendChild(cmpOpt);
+
+        if (fmDateSel) {
+          const fmOpt = document.createElement("option");
+          fmOpt.value = String(idx);
+          fmOpt.textContent = label;
+          fmDateSel.appendChild(fmOpt);
+        }
+        if (waDateSel) {
+          const waOpt = document.createElement("option");
+          waOpt.value = String(idx);
+          waOpt.textContent = label;
+          waDateSel.appendChild(waOpt);
+        }
+      });
+
+      cmpFilter.appendChild(cmpDateGroup);
+      if (pcDecIdx >= 0) {
+        if (waDateSel) waDateSel.value = String(pcDecIdx);
+        if (fmDateSel) fmDateSel.value = String(pcDecIdx);
+      }
+    }
+
+    function refreshAllRosterViews() {
+      renderMobileCards();
+      applyFilters();
+      if (currentViewMode === "compare") renderStaffComparison();
+      if (currentViewMode === "admin" && adminUnlocked) renderWaReminderPanel();
+      updateKpiSummary();
+    }
+
+    let currentViewMode = "cards";
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      const cardsBox = document.getElementById("cardsViewContainer");
+      const compareBox = document.getElementById("compareViewContainer");
+      const adminBox = document.getElementById("adminViewContainer");
+      const mainToolbar = document.getElementById("mainToolbar");
+      const btnCards = document.getElementById("btnCardsView");
+      const btnCompare = document.getElementById("btnCompareView");
+      const btnAdmin = document.getElementById("btnAdminView");
+
+      cardsBox.classList.remove("active-view");
+      compareBox.classList.remove("active-view");
+      adminBox.classList.remove("active-view");
+      btnCards.classList.remove("active");
+      btnCompare.classList.remove("active");
+      btnAdmin.classList.remove("active");
+
+      if (mode === "compare") {
+        compareBox.classList.add("active-view");
+        btnCompare.classList.add("active");
+        mainToolbar.style.display = "none";
+        renderStaffComparison();
+      } else if (mode === "admin") {
+        adminBox.classList.add("active-view");
+        btnAdmin.classList.add("active");
+        mainToolbar.style.display = "none";
+        renderAdminView();
+      } else {
+        cardsBox.classList.add("active-view");
+        btnCards.classList.add("active");
+        mainToolbar.style.display = "";
+      }
+    }
+
+    let adminUnlocked = false;
+    let adminSelectedDayIdx = 0;
+    let adminPaintShift = "";
+
+    const ADMIN_QUICK_SHIFTS = [
+      "7AM", "8AM", "9AM", "10AM", "11AM", "Biz", "WFH", "OFF", "PH",
+      "AL", "0.5 AL", "AL/RL", "RL", "URL", "BL", "ML", "MC", "CL", "EL", "HL", "MSR", "MG"
+    ];
+
+    function addAdminLog(entry) {
+      const now = getPcNow();
+      const timeStr = now.toLocaleString("en-MY", {
+        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+      ADMIN_CHANGE_LOGS.unshift({ ts: now.getTime(), time: timeStr, ...entry });
+      if (ADMIN_CHANGE_LOGS.length > 500) ADMIN_CHANGE_LOGS.length = 500;
+    }
+
+    function renderAdminLogList() {
+      const listEl = document.getElementById("adminLogList");
+      const countEl = document.getElementById("adminLogCount");
+      const filterEl = document.getElementById("adminLogFilter");
+      if (!listEl || !countEl) return;
+
+      const filterVal = filterEl ? filterEl.value : "ALL";
+      const filtered = filterVal === "SHIFT" ? ADMIN_CHANGE_LOGS.filter(l => l.type === "SHIFT") : ADMIN_CHANGE_LOGS;
+      countEl.textContent = String(filtered.length);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="admin-log-empty">No ${filterVal === "SHIFT" ? "shift " : ""}changes recorded yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(entry => {
+        if (entry.type === "SHIFT") {
+          return `<div class="admin-log-item">
+            <div class="admin-log-main">
+              <span class="admin-log-type type-shift">SHIFT</span>
+              <strong>${escapeHtml(entry.staff)}</strong>
+              <span style="color:#52606D;">${escapeHtml(entry.date)}</span>
+              <span class="shift-pill ${getShiftClass(entry.from)}">${escapeHtml(entry.from)}</span>
+              <span style="font-weight:800;color:#52606D;">&rarr;</span>
+              <span class="shift-pill ${getShiftClass(entry.to)}">${escapeHtml(entry.to)}</span>
+            </div>
+            <span class="admin-log-time">${escapeHtml(entry.time)}</span>
+          </div>`;
+        }
+        if (entry.type === "NOTE") {
+          return `<div class="admin-log-item">
+            <div class="admin-log-main">
+              <span class="admin-log-type type-note">NOTE</span>
+              <strong>${escapeHtml(entry.staff)}</strong>
+              <span style="color:#52606D;">${escapeHtml(entry.date)}</span>
+              <span>${escapeHtml(entry.detail)}</span>
+            </div>
+            <span class="admin-log-time">${escapeHtml(entry.time)}</span>
+          </div>`;
+        }
+        if (entry.type === "BACKUP") {
+          return `<div class="admin-log-item">
+            <div class="admin-log-main">
+              <span class="admin-log-type type-backup">BACKUP</span>
+              <span>${escapeHtml(entry.detail)}</span>
+            </div>
+            <span class="admin-log-time">${escapeHtml(entry.time)}</span>
+          </div>`;
+        }
+        return `<div class="admin-log-item">
+          <div class="admin-log-main">
+            <span class="admin-log-type type-fm">FLOOR MGR</span>
+            <span style="color:#52606D;">${escapeHtml(entry.date)}</span>
+            <span>${escapeHtml(entry.detail)}</span>
+          </div>
+          <span class="admin-log-time">${escapeHtml(entry.time)}</span>
+        </div>`;
+      }).join("");
+    }
+
+    function buildAdminLogText() {
+      const filterVal = document.getElementById("adminLogFilter")?.value || "ALL";
+      const rows = filterVal === "SHIFT" ? ADMIN_CHANGE_LOGS.filter(l => l.type === "SHIFT") : ADMIN_CHANGE_LOGS;
+      if (!rows.length) return "No change log entries recorded.";
+
+      const lines = ["AGROBANK DEC 2026 ROSTER - ADMIN CHANGE LOG", `Total Entries: ${rows.length}`, "----------------------------------------"];
+      rows.forEach(entry => {
+        if (entry.type === "SHIFT") {
+          lines.push(`[${entry.time}] SHIFT | ${entry.staff} (${entry.unit || ""}) | ${entry.date}: ${entry.from} -> ${entry.to}`);
+        } else {
+          lines.push(`[${entry.time}] ${entry.type} | ${entry.staff ? entry.staff + " | " : ""}${entry.date ? entry.date + ": " : ""}${entry.detail}`);
+        }
+      });
+      return lines.join("\n");
+    }
+
+    function getAdminSelectedStaff() {
+      const all = getAllStaff();
+      const rowVal = document.getElementById("adminStaffSelect").value;
+      return all.find(s => String(s.row) === String(rowVal)) || all[0];
+    }
+
+    function renderAdminView() {
+      const lockScreen = document.getElementById("adminLockScreen");
+      const workspace = document.getElementById("adminEditorWorkspace");
+      if (!adminUnlocked) {
+        lockScreen.style.display = "block";
+        workspace.style.display = "none";
+        setTimeout(() => document.getElementById("adminPasswordInput").focus(), 40);
+        return;
+      }
+      lockScreen.style.display = "none";
+      workspace.style.display = "block";
+      updateAdminSaveStatus();
+      renderAdminStaffEditor();
+      syncAdminFmSelectors();
+      renderWaReminderPanel();
+      renderAdminLogList();
+    }
+
+    function renderAdminStaffEditor() {
+      const item = getAdminSelectedStaff();
+      if (!item) return;
+
+      document.getElementById("adminStaffStats").innerHTML = `
+        <div><strong>${escapeHtml(formatReportName(item.name))}</strong> (${escapeHtml(item.group)})</div>
+        <div>Work: <strong>${item.stats[6]}d</strong> &bull; Off: <strong>${item.stats[5]}d</strong> &bull; Leave: <strong>${item.stats[7]}d</strong></div>
+      `;
+
+      document.getElementById("adminCalendarGrid").innerHTML = item.days.map((val, idx) => {
+        const cObj = DEC26_COMMENTS[COL_LETTERS[idx] + item.row];
+        const selCls = idx === adminSelectedDayIdx ? "selected-day" : "";
+        const dot = cObj ? `<span class="comment-dot"></span>` : "";
+        return `<div class="admin-day-box ${selCls}" data-admin-day="${idx}" title="${DATES[idx].d} (${DATES[idx].day})${cObj ? " • " + escapeHtml(cObj.text) : ""}">
+          <span class="cal-date-lbl">${DATES[idx].d.replace("-Dec", "")} ${DATES[idx].day.slice(0,2)}</span>
+          <span class="shift-pill ${getShiftClass(val)}">${escapeHtml(val)}${dot}</span>
+        </div>`;
+      }).join("");
+
+      renderAdminSelectedDayEditor();
+    }
+
+    function renderAdminSelectedDayEditor() {
+      const item = getAdminSelectedStaff();
+      if (!item) return;
+      const dt = DATES[adminSelectedDayIdx];
+      const currentVal = String(item.days[adminSelectedDayIdx] || "").trim();
+      const cObj = DEC26_COMMENTS[COL_LETTERS[adminSelectedDayIdx] + item.row];
+      const cleanName = item.name.replace(" - AGRONETBIZ Hotline", "");
+
+      document.getElementById("adminDayEditorHeading").textContent = `${cleanName} — ${dt.d} (${dt.day})${dt.event ? " [" + dt.event + "]" : ""}`;
+      const badge = document.getElementById("adminDayCurrentBadge");
+      badge.className = `shift-pill ${getShiftClass(currentVal)}`;
+      badge.textContent = currentVal || "—";
+
+      document.getElementById("adminDayQuickGrid").innerHTML = ADMIN_QUICK_SHIFTS.map(code =>
+        `<button type="button" class="admin-paint-btn ${getShiftClass(code)} ${code === currentVal ? "active-paint" : ""}" data-set-shift="${escapeHtml(code)}">${escapeHtml(code)}</button>`
+      ).join("");
+
+      document.getElementById("adminCustomShiftInput").value = currentVal;
+      document.getElementById("adminCommentText").value = cObj ? cObj.text : "";
+      document.getElementById("adminCommentAuthor").value = cObj ? cObj.author : DEFAULT_AUTHOR;
+    }
+
+    function setAdminShiftForDay(dayIdx, newShift) {
+      const item = getAdminSelectedStaff();
+      if (!item) return;
+      const trimmed = String(newShift || "").trim();
+      if (!trimmed) return;
+      const oldVal = item.days[dayIdx];
+      const cleanName = item.name.replace(" - AGRONETBIZ Hotline", "");
+      if (oldVal !== trimmed) {
+        item.days[dayIdx] = trimmed;
+        updateStaffStatDelta(item, oldVal, trimmed);
+        addAdminLog({ type: "SHIFT", staff: cleanName, unit: item.group, date: `${DATES[dayIdx].d} (${DATES[dayIdx].day})`, from: oldVal, to: trimmed });
+        saveToLocalStorage(false);
+        refreshAllRosterViews();
+        renderAdminLogList();
+      }
+      adminSelectedDayIdx = dayIdx;
+      renderAdminStaffEditor();
+      showToast(`${cleanName} (${DATES[dayIdx].d}): ${oldVal} → ${trimmed}`);
+    }
+
+    function syncAdminFmSelectors() {
+      const idx = Number(document.getElementById("adminFmDate").value || 0);
+      document.getElementById("adminFmFull").value = (FLOOR_MANAGER_ROWS[0] && FLOOR_MANAGER_ROWS[0].days[idx]) || "";
+      document.getElementById("adminFmTemp57").value = (FLOOR_MANAGER_ROWS[3] && FLOOR_MANAGER_ROWS[3].days[idx]) || "";
+      document.getElementById("adminFmTemp67").value = (FLOOR_MANAGER_ROWS[4] && FLOOR_MANAGER_ROWS[4].days[idx]) || "";
+    }
+
+    function exportJsonBackup() {
+      const now = getPcNow();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}${String(now.getSeconds()).padStart(2, "0")}`;
+      const filename = `Agrobank-Dec2026-Backup-${stamp}.json`;
+
+      const payload = {
+        app: "Agrobank Contact Centre December 2026 Shift Roster",
+        version: 1,
+        exportedAtIso: now.toISOString(),
+        pcLocalTime: now.toLocaleString("en-MY", { weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }),
+        BAKED_TIMESTAMP,
+        DEC26_COMMENTS,
+        MAIN_ROSTER_ROWS,
+        CCS_TL_ROWS,
+        FLOOR_MANAGER_ROWS,
+        ADMIN_CHANGE_LOGS
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      addAdminLog({ type: "BACKUP", staff: "", date: "", detail: `Exported JSON backup (${filename})` });
+      saveToLocalStorage(false);
+      renderAdminLogList();
+      showToast(`Exported ${filename}`);
+    }
+
+    function importJsonBackupFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(String(evt.target.result || ""));
+          if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.MAIN_ROSTER_ROWS) || !Array.isArray(parsed.CCS_TL_ROWS) || !Array.isArray(parsed.FLOOR_MANAGER_ROWS)) {
+            showToast("Invalid JSON backup format.");
+            return;
+          }
+          if (!confirm(`Restore roster data from "${file.name}"? Current unsaved changes will be replaced.`)) return;
+
+          DEC26_COMMENTS = (parsed.DEC26_COMMENTS && typeof parsed.DEC26_COMMENTS === "object") ? parsed.DEC26_COMMENTS : {};
+          MAIN_ROSTER_ROWS = parsed.MAIN_ROSTER_ROWS;
+          CCS_TL_ROWS = parsed.CCS_TL_ROWS;
+          FLOOR_MANAGER_ROWS = parsed.FLOOR_MANAGER_ROWS;
+          ADMIN_CHANGE_LOGS = Array.isArray(parsed.ADMIN_CHANGE_LOGS) ? parsed.ADMIN_CHANGE_LOGS : [];
+
+          addAdminLog({ type: "BACKUP", staff: "", date: "", detail: `Restored roster from JSON backup (${file.name})` });
+          saveToLocalStorage(false);
+          populateNameControls();
+          refreshAllRosterViews();
+          renderAdminView();
+          showToast(`Restored backup from ${file.name}!`);
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to read JSON backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function matchesUnplannedType(code, typeFilter) {
+      const c = String(code || "").trim();
+      if (!UNPLANNED_LEAVE_CODES.includes(c)) return false;
+      if (typeFilter === "ALL") return true;
+      return c === typeFilter;
+    }
+
+    function getNextWorkingDayLabel(staffItem, fromIdx) {
+      for (let j = fromIdx + 1; j < DATES.length; j++) {
+        if (isOnDutyShift(staffItem.days[j])) return `${DATES[j].d}-2026 (${DATES[j].day})`;
+      }
+      return "your next working day";
+    }
+
+    function getDetectedUnplannedStaffGroups() {
+      const dateFilter = document.getElementById("waDateFilter")?.value || "all";
+      const typeFilter = document.getElementById("waTypeFilter")?.value || "ALL";
+      const groups = [];
+
+      getAllStaff().forEach(item => {
+        const entries = [];
+        item.days.forEach((code, idx) => {
+          if (dateFilter !== "all" && String(idx) !== dateFilter) return;
+          if (!matchesUnplannedType(code, typeFilter)) return;
+          entries.push({ dayIdx: idx, dateText: `${DATES[idx].d} (${DATES[idx].day})`, code: String(code).trim() });
+        });
+        if (entries.length > 0) {
+          groups.push({
+            row: String(item.row),
+            cleanName: item.name.replace(" - AGRONETBIZ Hotline", ""),
+            entries,
+            nextWorkingDay: getNextWorkingDayLabel(item, entries[entries.length - 1].dayIdx)
+          });
+        }
+      });
+      return groups;
+    }
+
+    function buildWhatsAppFormalReminder(groups, targetRow, tlLabel) {
+      const greeting = getPcGreeting();
+      const dateFilter = document.getElementById("waDateFilter")?.value || "all";
+      const scopeLabel = dateFilter === "all" ? "December 2026" : `${DATES[Number(dateFilter)].d}-2026 (${DATES[Number(dateFilter)].day})`;
+
+      if (!groups.length) {
+        return `Assalamualaikum & ${greeting},\n\nNo unplanned leave (MC / EL / CL / HL / MSR) detected for ${scopeLabel}.`;
+      }
+
+      if (targetRow !== "ALL") {
+        const g = groups.find(x => x.row === targetRow) || groups[0];
+        const leaveListStr = g.entries.map(e => `${e.dateText} - *${e.code}*`).join(", ");
+        const docLine = g.entries.some(e => e.code === "MC" || e.code === "HL")
+          ? " (please attach your MC/supporting document)"
+          : " (attach supporting document if applicable)";
+
+        return [
+          `Assalamualaikum & ${greeting} *${g.cleanName}*,`,
+          ``,
+          `*AGROBANK CONTACT CENTRE — UNPLANNED LEAVE ESS REMINDER*`,
+          ``,
+          `Referring to your unplanned leave (${leaveListStr}), kindly be reminded to:`,
+          ``,
+          `1. Submit your leave application in *ESS* on your next working day (*${g.nextWorkingDay}*) *before 11:00 AM*${docLine}.`,
+          `2. Kindly *inform / update ${tlLabel}* immediately once your ESS submission is completed.`,
+          ``,
+          `Thank you for your cooperation.`,
+          ``,
+          `Regards,`,
+          `*${tlLabel}*`,
+          `Agrobank Contact Centre`
+        ].join("\n");
+      }
+
+      const lines = [
+        `Assalamualaikum & ${greeting} Team,`,
+        ``,
+        `*AGROBANK CONTACT CENTRE — UNPLANNED LEAVE ESS REMINDER*`,
+        `Date Scope: *${scopeLabel}*`,
+        ``,
+        `For staff who have taken unplanned leave (MC / EL / CL / HL / MSR), kindly submit your leave application via *ESS on your next working day before 11:00 AM* (with supporting document if applicable) and *inform ${tlLabel}* once done:`,
+        ``
+      ];
+      groups.forEach((g, idx) => {
+        lines.push(`${idx + 1}. *${g.cleanName}* (${g.entries.map(e => `${e.dateText}: ${e.code}`).join(", ")}) — Next Working Day: *${g.nextWorkingDay}*`);
+      });
+      lines.push(``, `Please ensure submission is completed *before 11:00 AM* and notify *${tlLabel}* once done.`, ``, `Thank you for your cooperation.`, `*${tlLabel}* | Agrobank Contact Centre`);
+      return lines.join("\n");
+    }
+
+    function renderWaReminderPanel() {
+      const staffSel = document.getElementById("waStaffFilter");
+      const chipsWrap = document.getElementById("waDetectedChips");
+      const countBadge = document.getElementById("waDetectedCount");
+      const outputEl = document.getElementById("waMessageOutput");
+      const tlLabel = document.getElementById("waTlSelect")?.value || "Team Leader (TL)";
+      if (!staffSel || !chipsWrap || !countBadge || !outputEl) return;
+
+      const groups = getDetectedUnplannedStaffGroups();
+      const totalRecords = groups.reduce((acc, g) => acc + g.entries.length, 0);
+      countBadge.textContent = `${groups.length} staff (${totalRecords} day${totalRecords === 1 ? "" : "s"})`;
+
+      const prevStaff = staffSel.value || "ALL";
+      staffSel.innerHTML = `<option value="ALL">All Detected Staff (Broadcast - ${groups.length})</option>`;
+      groups.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g.row;
+        opt.textContent = `${g.cleanName} — ${g.entries.map(e => `${e.dateText.replace(" (", " ").replace(")", "")}:${e.code}`).join(", ")}`;
+        staffSel.appendChild(opt);
+      });
+      staffSel.value = (prevStaff !== "ALL" && groups.some(g => g.row === prevStaff)) ? prevStaff : "ALL";
+
+      if (!groups.length) {
+        chipsWrap.innerHTML = `<span style="font-size:0.78rem;color:#52606D;font-weight:600;">No unplanned leave (MC, EL, CL, HL, MSR) found for this filter.</span>`;
+      } else {
+        const activeVal = staffSel.value;
+        chipsWrap.innerHTML =
+          `<button type="button" class="admin-wa-chip ${activeVal === "ALL" ? "active-wa-chip" : ""}" data-wa-row="ALL">All (${groups.length})</button>` +
+          groups.map(g => {
+            const codes = [...new Set(g.entries.map(e => e.code))].join("/");
+            return `<button type="button" class="admin-wa-chip ${activeVal === g.row ? "active-wa-chip" : ""}" data-wa-row="${escapeHtml(g.row)}">${escapeHtml(g.cleanName)} • ${escapeHtml(codes)} (${g.entries.length}d)</button>`;
+          }).join("");
+      }
+      outputEl.value = buildWhatsAppFormalReminder(groups, staffSel.value, tlLabel);
+    }
+
+    function safeJsonForScript(obj, indent) {
+      return JSON.stringify(obj, null, indent).replace(/<\//g, "<\\/");
+    }
+
+    function downloadUpdatedHtmlFile() {
+      const startMarker = "// === ROSTER_" + "DATA_START ===";
+      const endMarker = "// === ROSTER_" + "DATA_END ===";
+      const startIdx = RAW_HTML_TEMPLATE.indexOf(startMarker);
+      const endIdx = RAW_HTML_TEMPLATE.indexOf(endMarker, startIdx);
+      if (startIdx === -1 || endIdx === -1) { showToast("Could not locate roster data markers."); return; }
+
+      const bakedNow = Date.now();
+      const dataBlock =
+`${startMarker}
+    let BAKED_TIMESTAMP = ${bakedNow};
+
+    let DEC26_COMMENTS = ${safeJsonForScript(DEC26_COMMENTS, 2)};
+
+    let MAIN_ROSTER_ROWS = ${safeJsonForScript(MAIN_ROSTER_ROWS, 2)};
+
+    let CCS_TL_ROWS = ${safeJsonForScript(CCS_TL_ROWS, 2)};
+
+    let FLOOR_MANAGER_ROWS = ${safeJsonForScript(FLOOR_MANAGER_ROWS, 2)};
+
+    let ADMIN_CHANGE_LOGS = ${safeJsonForScript(ADMIN_CHANGE_LOGS, 2)};
+`;
+
+      const updatedHtml = RAW_HTML_TEMPLATE.slice(0, startIdx) + dataBlock + RAW_HTML_TEMPLATE.slice(endIdx);
+      BAKED_TIMESTAMP = bakedNow;
+      saveToLocalStorage(false);
+
+      const blob = new Blob([updatedHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.download = "DEC N series.html";
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast("Downloaded updated DEC N series.html!");
+    }
+
+    let cmpQuickShift = "";
+
+    function getSelectedCompareStaff() {
+      const all = getAllStaff();
+      const ids = ["cmpStaff1", "cmpStaff2", "cmpStaff3", "cmpStaff4"].map(id => document.getElementById(id).value).filter(Boolean);
+      const seen = new Set();
+      const result = [];
+      ids.forEach(rowStr => {
+        if (seen.has(rowStr)) return;
+        seen.add(rowStr);
+        const found = all.find(s => String(s.row) === rowStr);
+        if (found) result.push(found);
+      });
+      return result;
+    }
+
+    function getCompareDayClasses() {
+      const staffList = getSelectedCompareStaff();
+      const filterType = document.getElementById("cmpStaffFilter").value;
+      const isDateFilter = filterType.startsWith("date:");
+      const targetDateIdx = isDateFilter ? Number(filterType.split(":")[1]) : -1;
+
+      const baseDayState = DATES.map((_, idx) => {
+        if (isDateFilter) return idx === targetDateIdx ? { pass: true, cls: "cmp-hl-date" } : { pass: false, cls: "cmp-dim" };
+        const shifts = staffList.map(s => String(s.days[idx] || "").trim());
+        const allSame = new Set(shifts).size === 1;
+        const hasLeaveOrPh = shifts.some(sh => isLeaveCode(sh) || sh === "PH");
+        if (filterType === "diff") return !allSame ? { pass: true, cls: "cmp-hl-diff" } : { pass: false, cls: "cmp-dim" };
+        if (filterType === "same") return allSame ? { pass: true, cls: "cmp-hl-same" } : { pass: false, cls: "cmp-dim" };
+        if (filterType === "leave") return hasLeaveOrPh ? { pass: true, cls: "cmp-hl-leave" } : { pass: false, cls: "cmp-dim" };
+        return { pass: true, cls: "" };
+      });
+      return { staffList, filterType, baseDayState };
+    }
+
+    function renderStaffComparison() {
+      const { staffList, baseDayState } = getCompareDayClasses();
+      const out = document.getElementById("compareOutputArea");
+      const cmpChipsWrap = document.getElementById("compareQuickChips");
+      let hasActiveCmpChip = false;
+
+      document.querySelectorAll("#compareQuickChips .legend-chip").forEach(btn => {
+        const isActive = btn.dataset.quick === cmpQuickShift;
+        btn.classList.toggle("active-chip", isActive);
+        if (isActive) hasActiveCmpChip = true;
+      });
+      if (cmpChipsWrap) cmpChipsWrap.classList.toggle("has-active-chip", hasActiveCmpChip);
+
+      if (staffList.length < 2) {
+        out.innerHTML = `<div class="section-card"><div class="empty-state" style="display:block;">Please select at least 2 different staff members to compare.</div></div>`;
+        return;
+      }
+
+      const cardsHtml = staffList.map(item => {
+        const perStaffDayClasses = DATES.map((_, idx) => {
+          const base = baseDayState[idx];
+          if (!base.pass) return "cmp-dim";
+          if (cmpQuickShift) {
+            return matchesShiftFilter(item.days[idx], cmpQuickShift) ? `${base.cls} cell-match`.trim() : "cmp-dim";
+          }
+          return base.cls;
+        });
+        return buildStaffCardHtml(item, perStaffDayClasses);
+      }).join("");
+
+      out.innerHTML = `<div class="compare-cards-grid">${cardsHtml}</div>`;
+    }
+
+    function buildCompareText() {
+      const divider = "----------------------------------------";
+      const lines = ["DEC 2026 STAFF COMPARISON (AGROBANK)"];
+      const staffList = getSelectedCompareStaff();
+      const filterType = document.getElementById("cmpStaffFilter").value;
+      if (staffList.length < 2) return "Please select at least 2 staff to compare.";
+
+      lines.push(`Staff: ${staffList.map(s => formatReportName(s.name)).join(" vs ")}`);
+      if (cmpQuickShift) lines.push(`Quick Filter: ${cmpQuickShift}`);
+      lines.push(divider);
+      staffList.forEach(s => lines.push(`- ${formatReportName(s.name)} (${s.group}): Work ${s.stats[6]}d | Off ${s.stats[5]}d | Leave ${s.stats[7]}d`));
+      lines.push(divider);
+
+      const isDateFilter = filterType.startsWith("date:");
+      const targetDateIdx = isDateFilter ? Number(filterType.split(":")[1]) : -1;
+      const detailLines = [];
+
+      DATES.forEach((dt, idx) => {
+        const shifts = staffList.map(s => String(s.days[idx] || "").trim());
+        const allSame = new Set(shifts).size === 1;
+        const hasLeave = shifts.some(sh => isLeaveCode(sh) || sh === "PH");
+
+        let include = true;
+        if (isDateFilter) include = idx === targetDateIdx;
+        else if (filterType === "diff") include = !allSame;
+        else if (filterType === "same") include = allSame;
+        else if (filterType === "leave") include = hasLeave;
+        if (include && cmpQuickShift) include = shifts.some(sh => matchesShiftFilter(sh, cmpQuickShift));
+
+        if (include) {
+          detailLines.push(`- ${dt.d} (${dt.day}): ${staffList.map((s, i) => `${formatReportName(s.name).split(" ")[0]}: ${shifts[i]}`).join(" | ")}`);
+        }
+      });
+      lines.push("", ...(detailLines.length ? detailLines : ["No days matched selected filter."]));
+      return lines.join("\n");
+    }
+
+    const SHIFT_ORDER = [
+      "7AM", "8AM", "9AM", "10AM", "11AM", "Biz", "WFH", "PH",
+      "AL", "0.5 AL", "AL/RL", "RL", "URL", "BL", "ML", "MC", "CL", "EL", "HL", "MSR", "MG", "OFF"
+    ];
+
+    function sortShiftKeys(keys) {
+      return keys.slice().sort((a, b) => {
+        const ia = SHIFT_ORDER.indexOf(a), ib = SHIFT_ORDER.indexOf(b);
+        if (ia === -1 && ib === -1) return a.localeCompare(b);
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+      });
+    }
+
+    function formatReportName(name) { return name.replace(" - AGRONETBIZ Hotline", " (Agronetbiz)").trim(); }
+    function formatReportUnit(group) { return group.replace(" BIZ", " - Agronetbiz").trim(); }
+
+    function computeDutySummary(staffList, dateIndices, shiftVal) {
+      const summary = { staffCounts: { Agent: 0, CCS: 0, TL: 0 }, duty: { Agent: 0, CCS: 0, TL: 0, total: 0 }, leave: { Agent: 0, CCS: 0, TL: 0, total: 0 }, off: 0, ph: 0, leaveList: [] };
+      staffList.forEach(item => {
+        const role = getStaffRole(item.group);
+        summary.staffCounts[role]++;
+        dateIndices.forEach(idx => {
+          const s = String(item.days[idx] || "").trim();
+          if (!s || (shiftVal !== "all" && !matchesShiftFilter(s, shiftVal))) return;
+          if (isLeaveCode(s)) {
+            summary.leave[role]++; summary.leave.total++;
+            summary.leaveList.push(`${formatReportName(item.name)} (${s})`);
+          } else if (s === "0" || s === "OFF") summary.off++;
+          else if (s === "PH") summary.ph++;
+          else { summary.duty[role]++; summary.duty.total++; }
+        });
+      });
+      return summary;
+    }
+
+    function formatAvg(val, daysCount) {
+      return daysCount ? (val / daysCount).toFixed(1).replace(/\.0$/, "") : "0";
+    }
+
+    function buildSearchReport() {
+      const query = document.getElementById("searchInput").value.trim();
+      const qLower = query.toLowerCase();
+      const nameVal = document.getElementById("nameFilter").value;
+      const groupVal = document.getElementById("groupFilter").value;
+      const shiftVal = document.getElementById("shiftFilter").value;
+      const dateVal = document.getElementById("dateFilter").value;
+      const format = document.getElementById("reportFormat").value;
+      const excludeOff = document.getElementById("reportExcludeOff").checked;
+      const includeExtra = document.getElementById("reportIncludeExtra").checked;
+
+      const visibleRowNums = new Set();
+      document.querySelectorAll("#staffCardsGrid .staff-card:not(.row-hidden)").forEach(card => visibleRowNums.add(Number(card.dataset.rowNum)));
+      const matchedStaff = getAllStaff().filter(item => visibleRowNums.has(item.row));
+      const dateIndices = dateVal !== "all" ? [Number(dateVal)] : DATES.map((_, idx) => idx);
+      const topSummary = computeDutySummary(matchedStaff, dateIndices, shiftVal);
+
+      const filtersDesc = [];
+      if (nameVal !== "all") {
+        const nameSel = document.getElementById("nameFilter");
+        filtersDesc.push(`Staff: ${nameSel.options[nameSel.selectedIndex]?.textContent || ""}`);
+      }
+      if (query) filtersDesc.push(`Name: "${query}"`);
+      if (groupVal !== "all") filtersDesc.push(`Unit: ${groupVal}`);
+      if (shiftVal !== "all") filtersDesc.push(`Shift: ${shiftVal === "WORKING" ? "All Shifts (Exclude Leave & OFF)" : shiftVal}`);
+      if (dateVal !== "all") filtersDesc.push(`Date: ${DATES[Number(dateVal)].d}`);
+      if (format === "txt-onduty") filtersDesc.push("Mode: On Duty Only (Exclude Off, MC & Leave)");
+
+      const divider = "----------------------------------------";
+      const lines = [
+        "AGROBANK DEC 2026 CONTACT CENTRE SHIFT ROSTER",
+        `Filter: ${filtersDesc.length ? filtersDesc.join(" | ") : "All Staff (Full Roster)"}`,
+        `Matched: ${matchedStaff.length} staff (Agent: ${topSummary.staffCounts.Agent}, CCS: ${topSummary.staffCounts.CCS}, TL: ${topSummary.staffCounts.TL})`
+      ];
+
+      if (matchedStaff.length > 0) {
+        lines.push(divider);
+        if (dateVal !== "all") {
+          const dt = DATES[Number(dateVal)];
+          lines.push(`Summary (${dt.d}, ${dt.day}${dt.event ? " - " + dt.event : ""}):`);
+          lines.push(`On Duty: ${topSummary.duty.total} (Agent: ${topSummary.duty.Agent}, CCS: ${topSummary.duty.CCS}, TL: ${topSummary.duty.TL})`);
+          if (format !== "txt-onduty") {
+            lines.push(`On Leave: ${topSummary.leave.total} (Agent: ${topSummary.leave.Agent}, CCS: ${topSummary.leave.CCS}, TL: ${topSummary.leave.TL})`);
+            const offParts = [];
+            if (!excludeOff && topSummary.off > 0) offParts.push(`OFF: ${topSummary.off}`);
+            if (topSummary.ph > 0) offParts.push(`PH: ${topSummary.ph}`);
+            if (offParts.length) lines.push(offParts.join(" | "));
+          }
+        } else {
+          lines.push("Monthly Summary (1-31 Dec):");
+          lines.push(`On Duty (Shifts): ${topSummary.duty.total} (Agent: ${topSummary.duty.Agent}, CCS: ${topSummary.duty.CCS}, TL: ${topSummary.duty.TL})`);
+          if (matchedStaff.length > 1) {
+            lines.push(`Avg On Duty / Day: ${formatAvg(topSummary.duty.total, dateIndices.length)} (Agent: ${formatAvg(topSummary.duty.Agent, dateIndices.length)}, CCS: ${formatAvg(topSummary.duty.CCS, dateIndices.length)}, TL: ${formatAvg(topSummary.duty.TL, dateIndices.length)})`);
+          }
+          if (format !== "txt-onduty") {
+            lines.push(`On Leave (Days): ${topSummary.leave.total} (Agent: ${topSummary.leave.Agent}, CCS: ${topSummary.leave.CCS}, TL: ${topSummary.leave.TL})`);
+            const offParts = [];
+            if (!excludeOff && topSummary.off > 0) offParts.push(`OFF Days: ${topSummary.off}`);
+            if (topSummary.ph > 0) offParts.push(`PH: ${topSummary.ph}`);
+            if (offParts.length) lines.push(offParts.join(" | "));
+          }
+        }
+      }
+
+      lines.push(divider);
+
+      if (!matchedStaff.length) {
+        lines.push("No staff rows matched the current filter.");
+      } else if (format === "txt-summary") {
+        if (dateVal !== "all") {
+          const idx = Number(dateVal);
+          if (topSummary.leaveList.length > 0) {
+            lines.push("", `Staff On Leave (${topSummary.leaveList.length}):`);
+            topSummary.leaveList.forEach(entry => lines.push(`- ${entry}`));
+          }
+          if (includeExtra) {
+            const fmSlots = [];
+            FLOOR_MANAGER_ROWS.forEach(fm => {
+              if (fm.days[idx]) fmSlots.push(`${fm.label.replace("Floor Manager ", "").replace("FULL DAY", "Full").replace("TEMPORARY ", "")}: ${fm.days[idx]}`);
+            });
+            if (fmSlots.length) lines.push("", `Floor Manager: ${fmSlots.join(" | ")}`);
+          }
+        } else {
+          lines.push("", "Daily Breakdown:");
+          dateIndices.forEach(idx => {
+            const dt = DATES[idx];
+            const dSum = computeDutySummary(matchedStaff, [idx], shiftVal);
+            const leaveInfo = dSum.leave.total > 0 ? `On Leave ${dSum.leave.total} (A:${dSum.leave.Agent} C:${dSum.leave.CCS} TL:${dSum.leave.TL})` : "On Leave 0";
+            lines.push(`- ${dt.d} (${dt.day})${dt.event ? " [" + dt.event + "]" : ""}: On Duty ${dSum.duty.total} (A:${dSum.duty.Agent} C:${dSum.duty.CCS} TL:${dSum.duty.TL}) | ${leaveInfo}`);
+          });
+        }
+      } else if (format === "txt-onduty" || format === "txt-daily") {
+        const onlyDuty = format === "txt-onduty";
+        let hasAny = false;
+        dateIndices.forEach(idx => {
+          const dt = DATES[idx];
+          const byShift = {};
+          const dayNotes = [];
+
+          matchedStaff.forEach(item => {
+            const shift = String(item.days[idx] || "").trim();
+            if (onlyDuty && !isOnDutyShift(shift)) return;
+            if (!onlyDuty && excludeOff && (shift === "0" || shift === "OFF")) return;
+            if (shiftVal !== "all" && !matchesShiftFilter(shift, shiftVal)) return;
+            if (!byShift[shift]) byShift[shift] = [];
+            byShift[shift].push(formatReportName(item.name));
+            if (includeExtra) {
+              const c = DEC26_COMMENTS[COL_LETTERS[idx] + item.row];
+              if (c) dayNotes.push(`${formatReportName(item.name)}: ${c.text}`);
+            }
+          });
+
+          const shiftKeys = sortShiftKeys(Object.keys(byShift));
+          if (!shiftKeys.length) return;
+          hasAny = true;
+
+          const daySum = computeDutySummary(matchedStaff, [idx], shiftVal);
+          lines.push("", `${dt.d} (${dt.day})${dt.event ? " [" + dt.event + "]" : ""}`);
+          lines.push(onlyDuty
+            ? `On Duty: ${daySum.duty.total} (Agent: ${daySum.duty.Agent}, CCS: ${daySum.duty.CCS}, TL: ${daySum.duty.TL})`
+            : `On Duty: ${daySum.duty.total} (Agent: ${daySum.duty.Agent}, CCS: ${daySum.duty.CCS}, TL: ${daySum.duty.TL}) | On Leave: ${daySum.leave.total}`);
+          shiftKeys.forEach(sh => lines.push(`- ${sh} (${byShift[sh].length}): ${byShift[sh].join(", ")}`));
+
+          if (includeExtra) {
+            const fmSlots = [];
+            FLOOR_MANAGER_ROWS.forEach(fm => {
+              if (fm.days[idx]) fmSlots.push(`${fm.label.replace("Floor Manager ", "").replace("FULL DAY", "Full").replace("TEMPORARY ", "")}: ${fm.days[idx]}`);
+            });
+            if (fmSlots.length) lines.push(`Floor Mgr: ${fmSlots.join(" | ")}`);
+            if (dayNotes.length) lines.push(`Notes: ${dayNotes.join("; ")}`);
+          }
+        });
+        if (!hasAny) lines.push(onlyDuty ? "No staff on duty for the selected filter." : "No matching shifts for the selected filter.");
+      } else {
+        matchedStaff.forEach(item => {
+          lines.push("", `${formatReportName(item.name)} (${formatReportUnit(item.group)})`, `Work: ${item.stats[6]}d | Off: ${item.stats[5]}d | Leave: ${item.stats[7]}d`);
+          const selectedDays = [];
+          item.days.forEach((shift, idx) => {
+            if (dateVal !== "all" && idx !== Number(dateVal)) return;
+            if (excludeOff && (shift === "0" || shift === "OFF")) return;
+            if (shiftVal !== "all" && !matchesShiftFilter(shift, shiftVal)) return;
+            const comment = DEC26_COMMENTS[COL_LETTERS[idx] + item.row];
+            selectedDays.push({
+              dayNum: DATES[idx].d.replace("-Dec", ""),
+              shortDate: `${DATES[idx].d} (${DATES[idx].day})`,
+              event: DATES[idx].event || "",
+              shift,
+              comment: comment ? comment.text : ""
+            });
+          });
+
+          if (format === "txt-detailed") {
+            if (!selectedDays.length) lines.push("- No matching dates for selected filter");
+            else selectedDays.forEach(d => lines.push(`- ${d.shortDate}: ${d.shift}${d.event ? " [" + d.event + "]" : ""}${includeExtra && d.comment ? " - " + d.comment : ""}`));
+          } else {
+            if (!selectedDays.length) lines.push("- No matching dates for selected filter");
+            else {
+              const grouped = {};
+              selectedDays.forEach(d => {
+                if (!grouped[d.shift]) grouped[d.shift] = [];
+                grouped[d.shift].push(dateVal !== "all" ? d.shortDate : d.dayNum);
+              });
+              sortShiftKeys(Object.keys(grouped)).forEach(sh => lines.push(`- ${sh} (${grouped[sh].length}): ${grouped[sh].join(", ")}`));
+              if (includeExtra) {
+                const notes = selectedDays.filter(d => d.comment);
+                if (notes.length) { lines.push("Notes:"); notes.forEach(n => lines.push(`  - ${n.shortDate}: ${n.comment}`)); }
+              }
+            }
+          }
+
+          if (includeExtra) {
+            const lower = item.name.toLowerCase();
+            const shortKey = lower.includes("ainol") ? "ainol" : lower.includes("hazim") ? "hazim" : lower.includes("zai") ? "zai" : null;
+            if (shortKey) {
+              const fmHits = [];
+              FLOOR_MANAGER_ROWS.forEach(fm => {
+                const hitDates = [];
+                fm.days.forEach((v, idx) => {
+                  if (dateVal !== "all" && idx !== Number(dateVal)) return;
+                  if (v && v.toLowerCase() === shortKey) hitDates.push(dateVal !== "all" ? `${DATES[idx].d} (${DATES[idx].day})` : DATES[idx].d.replace("-Dec", ""));
+                });
+                if (hitDates.length) fmHits.push(`  - ${fm.label.replace("Floor Manager ", "")} (${hitDates.length}d): ${hitDates.join(", ")}`);
+              });
+              if (fmHits.length) { lines.push("Floor Manager:"); fmHits.forEach(h => lines.push(h)); }
+            }
+          }
+        });
+      }
+
+      if (includeExtra && qLower && !matchedStaff.length) {
+        const related = Object.entries(DEC26_COMMENTS).filter(([, c]) => c.staff.toLowerCase().includes(qLower));
+        if (related.length) {
+          lines.push("", `Related Notes (${related.length}):`);
+          related.forEach(([cell, c]) => lines.push(`- ${c.staff} [${cell}]: ${c.text}`));
+        }
+      }
+      return lines.join("\n");
+    }
+
+    function updateReportBox() {
+      if (document.getElementById("reportPanel").classList.contains("open")) {
+        document.getElementById("reportOutput").value = buildSearchReport();
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBox");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function triggerPageShakeAndRasenganFlare() {
+      const container = document.querySelector(".container");
+      const flare = document.getElementById("rasenganFlare");
+      if (container) {
+        container.classList.remove("page-shaking");
+        void container.offsetWidth;
+        container.classList.add("page-shaking");
+        clearTimeout(window.__shakeTimer);
+        window.__shakeTimer = setTimeout(() => container.classList.remove("page-shaking"), 400);
+      }
+      if (flare) {
+        flare.classList.remove("flaring");
+        void flare.offsetWidth;
+        flare.classList.add("flaring");
+        clearTimeout(window.__flareTimer);
+        window.__flareTimer = setTimeout(() => flare.classList.remove("flaring"), 450);
+      }
+    }
+
+    function copyTextToClipboard(text, customToast) {
+      const toastMsg = customToast || "Text report copied to clipboard!";
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+      } else fallbackCopy(text, toastMsg);
+    }
+
+    function fallbackCopy(text, toastMsg) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.top = "0";
+      temp.style.left = "-9999px";
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      try { temp.setSelectionRange(0, 999999); } catch (e) {}
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(temp);
+
+      if (ok) showToast(toastMsg);
+      else {
+        document.getElementById("reportPanel").classList.add("open");
+        const out = document.getElementById("reportOutput");
+        out.value = text;
+        out.focus();
+        out.select();
+        showToast("Text report ready below — tap & hold to copy");
+      }
+    }
+
+    function downloadTextReport(text, customPrefix) {
+      const now = getPcNow();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+      const filename = `${customPrefix || "Agrobank-Dec2026-Roster"}-${stamp}.txt`;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    function getFilteredStaffItems() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const nameVal = document.getElementById("nameFilter").value;
+      const groupVal = document.getElementById("groupFilter").value;
+      const shiftVal = document.getElementById("shiftFilter").value;
+      const dateVal = document.getElementById("dateFilter").value;
+
+      return getAllStaff().filter(item => {
+        const rowGroup = item.group || "";
+        const groupOk = groupVal === "all" || (groupVal === "BIZ" ? rowGroup.includes("BIZ") : rowGroup.includes(groupVal));
+        const nameOk = nameVal === "all" || String(item.row) === nameVal;
+        const queryOk = !query || item.name.toLowerCase().includes(query);
+        let shiftOk = true;
+        if (shiftVal !== "all") {
+          shiftOk = dateVal !== "all" ? matchesShiftFilter(item.days[Number(dateVal)] || "", shiftVal) : item.days.some(d => matchesShiftFilter(d, shiftVal));
+        }
+        return groupOk && nameOk && queryOk && shiftOk;
+      });
+    }
+
+    function applyFilters() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const nameVal = document.getElementById("nameFilter").value;
+      const groupVal = document.getElementById("groupFilter").value;
+      const shiftVal = document.getElementById("shiftFilter").value;
+      const dateVal = document.getElementById("dateFilter").value;
+
+      document.getElementById("clearSearchBtn").classList.toggle("visible", query.length > 0);
+
+      const mainChipsWrap = document.querySelector("#mainToolbar .legend-chips");
+      let hasActiveMainChip = false;
+      document.querySelectorAll("#mainToolbar .legend-chip").forEach(btn => {
+        const isActive = btn.dataset.quick === shiftVal;
+        btn.classList.toggle("active-chip", isActive);
+        if (isActive) hasActiveMainChip = true;
+      });
+      if (mainChipsWrap) mainChipsWrap.classList.toggle("has-active-chip", hasActiveMainChip);
+
+      document.querySelectorAll("#cardsViewContainer .cell-match").forEach(el => el.classList.remove("cell-match"));
+      document.querySelectorAll("#cardsViewContainer .cell-dim").forEach(el => el.classList.remove("cell-dim"));
+      document.querySelectorAll(".cal-day-box.date-hl").forEach(el => el.classList.remove("date-hl"));
+
+      if (dateVal !== "all") {
+        document.querySelectorAll(`#cardsViewContainer .cal-day-box[data-date-idx="${dateVal}"]`).forEach(el => el.classList.add("date-hl"));
+      }
+
+      const matchedList = getFilteredStaffItems();
+      const visibleRowNums = new Set(matchedList.map(i => String(i.row)));
+      let shownCards = 0;
+
+      document.querySelectorAll("#staffCardsGrid .staff-card").forEach(card => {
+        const show = visibleRowNums.has(card.dataset.rowNum);
+        card.classList.toggle("row-hidden", !show);
+        if (show) {
+          shownCards++;
+          if (shiftVal !== "all" || dateVal !== "all") {
+            card.querySelectorAll(".cal-day-box").forEach(box => {
+              const dateMatches = dateVal === "all" || dateVal === box.dataset.dateIdx;
+              if (shiftVal !== "all") {
+                if (dateMatches && matchesShiftFilter(box.dataset.shift || "", shiftVal)) box.classList.add("cell-match");
+                else box.classList.add("cell-dim");
+              } else if (dateVal !== "all" && !dateMatches) box.classList.add("cell-dim");
+            });
+          }
+        }
+      });
+      document.getElementById("cardsEmpty").style.display = shownCards === 0 ? "block" : "none";
+      document.getElementById("matchStats").textContent =
+        (!query && nameVal === "all" && groupVal === "all" && shiftVal === "all" && dateVal === "all")
+          ? "Showing all entries"
+          : `Filtered: ${matchedList.length} staff matched`;
+      updateReportBox();
+    }
+
+    const FONT_STACK = '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    let lastExportCanvas = null;
+
+    function getShiftCanvasPalette(val) {
+      switch (getShiftClass(val)) {
+        case "s-7am":   return { bg1: "#237A4B", border: "#237A4B", text: "#F3F5F8" };
+        case "s-8am":   return { bg1: "#2277A8", border: "#2277A8", text: "#F3F5F8" };
+        case "s-9am":   return { bg1: "#2C54A3", border: "#2C54A3", text: "#F3F5F8" };
+        case "s-10am":  return { bg1: "#4B469C", border: "#4B469C", text: "#F3F5F8" };
+        case "s-11am":  return { bg1: "#CA5B2B", border: "#CA5B2B", text: "#F3F5F8" };
+        case "s-biz":   return { bg1: "#F2E4B8", border: "#D8B45A", text: "#7A4E10" };
+        case "s-leave": return { bg1: "#C2353B", border: "#C2353B", text: "#F3F5F8" };
+        case "s-ml":    return { bg1: "#7D42A6", border: "#7D42A6", text: "#F3F5F8" };
+        case "s-ph":    return { bg1: "#C43154", border: "#C43154", text: "#F3F5F8" };
+        case "s-wfh":   return { bg1: "#1D7A72", border: "#1D7A72", text: "#F3F5F8" };
+        default:        return { bg1: "#D7DFE8", border: "#BCC7D4", text: "#445261" };
+      }
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function buildExportPayload() {
+      if (currentViewMode === "compare") {
+        const { staffList, filterType, baseDayState } = getCompareDayClasses();
+        const filterLabelMap = { all: "All 31 Days", diff: "Differences Only", same: "Same Shift Only", leave: "Leave / PH Only" };
+        const filterChips = [filterType.startsWith("date:") ? `Date: ${DATES[Number(filterType.split(":")[1])].d} (${DATES[Number(filterType.split(":")[1])].day})` : `Compare: ${filterLabelMap[filterType] || "All 31 Days"}`];
+        if (cmpQuickShift) filterChips.push(`Quick Filter: ${cmpQuickShift}`);
+
+        const cards = staffList.map(item => ({
+          item,
+          dayStates: DATES.map((_, idx) => {
+            const base = baseDayState[idx];
+            if (!base.pass) return { dim: true, highlight: "" };
+            if (cmpQuickShift) return matchesShiftFilter(item.days[idx], cmpQuickShift) ? { dim: false, highlight: "match" } : { dim: true, highlight: "" };
+            const hlMap = { "cmp-hl-diff": "diff", "cmp-hl-same": "same", "cmp-hl-leave": "leave", "cmp-hl-date": "date" };
+            return { dim: false, highlight: hlMap[base.cls] || "" };
+          })
+        }));
+        return { title: "DECEMBER 2026 STAFF COMPARISON", subtitle: `Comparing ${staffList.length} staff • ${filterChips.join(" • ")}`, cards };
+      }
+
+      const query = document.getElementById("searchInput").value.trim();
+      const nameVal = document.getElementById("nameFilter").value;
+      const groupVal = document.getElementById("groupFilter").value;
+      const shiftVal = document.getElementById("shiftFilter").value;
+      const dateVal = document.getElementById("dateFilter").value;
+      const matchedStaff = getFilteredStaffItems();
+
+      const filterDesc = [];
+      if (nameVal !== "all") filterDesc.push(`Staff: ${document.getElementById("nameFilter").options[document.getElementById("nameFilter").selectedIndex]?.textContent || ""}`);
+      if (query) filterDesc.push(`Name: "${query}"`);
+      if (groupVal !== "all") filterDesc.push(`Unit: ${groupVal}`);
+      if (shiftVal !== "all") filterDesc.push(`Shift: ${shiftVal === "WORKING" ? "All Shifts (Excl. Leave/OFF)" : shiftVal}`);
+      if (dateVal !== "all") filterDesc.push(`Date: ${DATES[Number(dateVal)].d} (${DATES[Number(dateVal)].day})`);
+
+      const cards = matchedStaff.map(item => ({
+        item,
+        dayStates: DATES.map((_, idx) => {
+          const dateMatches = dateVal === "all" || dateVal === String(idx);
+          if (shiftVal !== "all") return (dateMatches && matchesShiftFilter(item.days[idx] || "", shiftVal)) ? { dim: false, highlight: "match" } : { dim: true, highlight: "" };
+          if (dateVal !== "all") return dateMatches ? { dim: false, highlight: "date" } : { dim: true, highlight: "" };
+          return { dim: false, highlight: "" };
+        })
+      }));
+      return { title: "DECEMBER 2026 CONTACT CENTRE SHIFT ROSTER", subtitle: `Matched: ${matchedStaff.length} staff • ${filterDesc.length ? filterDesc.join(" • ") : "All Staff (Full Roster)"}`, cards };
+    }
+
+    function renderExportCanvas() {
+      const payload = buildExportPayload();
+      const includeLegend = document.getElementById("exportIncludeLegend").checked;
+      const colPref = document.getElementById("exportColumnsSelect").value;
+      const cards = payload.cards, count = cards.length;
+      const cols = colPref === "auto" ? (count === 1 ? 1 : count <= 4 ? 2 : 3) : Math.min(Number(colPref), Math.max(1, count));
+
+      const pad = 24, gap = 16, cardW = 352;
+      const totalW = Math.max(460, pad * 2 + cols * cardW + (cols - 1) * gap);
+      const headerH = 98, legendH = includeLegend ? 46 : 0, footerH = 32;
+      const cardHeights = cards.map(c => getFloorManagerSummaryParts(c.item).length ? 306 : 276);
+
+      const rows = Math.ceil(count / cols), rowHeights = [];
+      let gridTotalH = 0;
+      for (let r = 0; r < rows; r++) {
+        let maxH = 0;
+        for (let c = 0; c < cols; c++) if (r * cols + c < count) maxH = Math.max(maxH, cardHeights[r * cols + c]);
+        rowHeights.push(maxH);
+        gridTotalH += maxH + (r < rows - 1 ? gap : 0);
+      }
+      const totalH = pad + headerH + (legendH ? legendH + 12 : 14) + gridTotalH + footerH + pad;
+      let scale = 2;
+      if (totalW * totalH * scale * scale > 12000000) scale = Math.max(1, Math.sqrt(12000000 / (totalW * totalH)));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(totalW * scale);
+      canvas.height = Math.round(totalH * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#DDE3EA";
+      ctx.fillRect(0, 0, totalW, totalH);
+
+      const hx = pad, hy = pad, hw = totalW - pad * 2;
+      ctx.save();
+      ctx.shadowColor = "rgba(24, 34, 46, 0.08)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+      drawRoundRect(ctx, hx, hy, hw, headerH, 10); ctx.fillStyle = "#EEF1F5"; ctx.fill();
+      ctx.restore();
+      drawRoundRect(ctx, hx, hy, hw, headerH, 10); ctx.strokeStyle = "#C5CFD9"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#C6282E"; ctx.fillRect(hx + 1, hy + 1, hw - 2, 5);
+
+      const lx0 = hx + 18, ly0 = hy + 20;
+      ctx.fillStyle = "#C6282E";
+      ctx.beginPath(); ctx.moveTo(lx0 + 18, ly0 + 2); ctx.lineTo(lx0 + 35, ly0 + 34); ctx.lineTo(lx0 + 1, ly0 + 34); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#F3F5F8";
+      ctx.beginPath(); ctx.arc(lx0 + 18, ly0 + 24, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#1F2933"; ctx.font = `800 17px ${FONT_STACK}`; ctx.textBaseline = "top";
+      ctx.fillText(payload.title, hx + 64, hy + 18, hw - 82);
+      ctx.fillStyle = "#52606D"; ctx.font = `600 12px ${FONT_STACK}`;
+      ctx.fillText(payload.subtitle, hx + 64, hy + 45, hw - 82);
+      const stamp = getPcNow().toLocaleString("en-MY", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      ctx.fillStyle = "#C6282E"; ctx.font = `700 11px ${FONT_STACK}`;
+      ctx.fillText(`AGROBANK • Sentiasa di Sisi Anda • designed by Ainol Adli • Exported ${stamp}`, hx + 64, hy + 68, hw - 82);
+
+      let cursorY = hy + headerH + 16;
+      if (includeLegend) {
+        drawRoundRect(ctx, pad, cursorY, hw, 38, 8); ctx.fillStyle = "#EEF1F5"; ctx.fill();
+        ctx.strokeStyle = "#C5CFD9"; ctx.lineWidth = 1; ctx.stroke();
+        const legendLabels = { AL: "Leave", Biz: "Biz" };
+        let lx = pad + 14;
+        ctx.fillStyle = "#1F2933"; ctx.font = `700 11px ${FONT_STACK}`; ctx.textBaseline = "middle";
+        ctx.fillText("LEGEND:", lx, cursorY + 19); lx += 58;
+        ["7AM", "8AM", "9AM", "10AM", "11AM", "Biz", "AL", "PH", "OFF"].forEach(code => {
+          const pal = getShiftCanvasPalette(code), lbl = legendLabels[code] || code, pw = Math.max(38, lbl.length * 7.5 + 14);
+          if (lx + pw > totalW - pad - 10) return;
+          drawRoundRect(ctx, lx, cursorY + 8, pw, 22, 6); ctx.fillStyle = pal.bg1; ctx.fill();
+          ctx.strokeStyle = pal.border; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = pal.text; ctx.font = `700 10.5px ${FONT_STACK}`; ctx.textAlign = "center";
+          ctx.fillText(lbl, lx + pw / 2, cursorY + 19.5); ctx.textAlign = "left";
+          lx += pw + 8;
+        });
+        cursorY += 48;
+      }
+
+      const startX = Math.max(pad, (totalW - (cols * cardW + (cols - 1) * gap)) / 2);
+      let rowY = cursorY;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx = r * cols + c;
+          if (idx >= count) break;
+          const { item, dayStates } = cards[idx], cx = startX + c * (cardW + gap), cy = rowY, ch = cardHeights[idx];
+
+          ctx.save(); ctx.shadowColor = "rgba(24, 34, 46, 0.07)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+          drawRoundRect(ctx, cx, cy, cardW, ch, 10); ctx.fillStyle = "#EEF1F5"; ctx.fill(); ctx.restore();
+          drawRoundRect(ctx, cx, cy, cardW, ch, 10); ctx.strokeStyle = "#C5CFD9"; ctx.lineWidth = 1; ctx.stroke();
+
+          const headH = 54;
+          ctx.beginPath(); ctx.moveTo(cx, cy + headH); ctx.lineTo(cx + cardW, cy + headH);
+          ctx.strokeStyle = "#C6282E"; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.font = `700 10px ${FONT_STACK}`;
+          const unitW = Math.max(46, ctx.measureText(item.group).width + 18), ux = cx + cardW - unitW - 12, uy = cy + 12;
+          drawRoundRect(ctx, ux, uy, unitW, 22, 99); ctx.fillStyle = "#E4E9EF"; ctx.fill();
+          ctx.strokeStyle = "#C5CFD9"; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = "#1F2933"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(item.group, ux + unitW / 2, uy + 11); ctx.textAlign = "left";
+
+          const cleanName = item.name.replace(" - AGRONETBIZ Hotline", ""), isBiz = item.group.includes("BIZ");
+          ctx.fillStyle = "#1F2933"; ctx.font = `800 13.5px ${FONT_STACK}`; ctx.textBaseline = "top";
+          const maxNameW = ux - (cx + 14) - (isBiz ? 74 : 8);
+          ctx.fillText(cleanName, cx + 14, cy + 11, maxNameW);
+
+          if (isBiz) {
+            const bx = cx + 14 + Math.min(maxNameW, ctx.measureText(cleanName).width) + 6;
+            drawRoundRect(ctx, bx, cy + 11, 64, 17, 99); ctx.fillStyle = "#F4EAD2"; ctx.fill();
+            ctx.strokeStyle = "#DFC27D"; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = "#7A4E10"; ctx.font = `700 9px ${FONT_STACK}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("Agronetbiz", bx + 32, cy + 19.5); ctx.textAlign = "left"; ctx.textBaseline = "top";
+          }
+
+          ctx.fillStyle = "#52606D"; ctx.font = `600 11px ${FONT_STACK}`;
+          ctx.fillText(`Work: ${item.stats[6]}d  •  Off: ${item.stats[5]}d  •  Leave: ${item.stats[7]}d`, cx + 14, cy + 33);
+
+          const calPadX = 10, calPadY = headH + 10, cellGap = 4, cellW = (cardW - calPadX * 2 - cellGap * 6) / 7, cellH = 38;
+          drawRoundRect(ctx, cx + 6, cy + headH + 5, cardW - 12, cellH * 5 + cellGap * 4 + 10, 8);
+          ctx.fillStyle = "#D6DDE6"; ctx.fill();
+
+          item.days.forEach((val, dIdx) => {
+            const bx = cx + calPadX + (dIdx % 7) * (cellW + cellGap), by = cy + calPadY + Math.floor(dIdx / 7) * (cellH + cellGap);
+            const st = dayStates[dIdx] || { dim: false, highlight: "" };
+            let boxBg = "#F3F5F8", boxBorder = "#C5CFD9", boxLineW = 1, dateColor = "#52606D";
+            if (st.dim) { boxBg = "#E4E9EF"; boxBorder = "#CFD7E0"; dateColor = "#8492A1"; }
+            else if (st.highlight === "match") { boxBg = "#F3E0E1"; boxBorder = "#C6282E"; boxLineW = 1.8; dateColor = "#C6282E"; }
+            else if (st.highlight === "diff") { boxBg = "#F4EAD2"; boxBorder = "#D8A742"; boxLineW = 1.4; }
+            else if (st.highlight === "same") { boxBg = "#DCECE3"; boxBorder = "#3D9968"; boxLineW = 1.4; }
+            else if (st.highlight === "leave") { boxBg = "#F3E0E1"; boxBorder = "#C6282E"; boxLineW = 1.4; }
+            else if (st.highlight === "date") { boxBg = "#DFEAF4"; boxBorder = "#4889C4"; boxLineW = 1.4; }
+
+            ctx.save(); if (st.dim) ctx.globalAlpha = 0.55;
+            drawRoundRect(ctx, bx, by, cellW, cellH, 6); ctx.fillStyle = boxBg; ctx.fill();
+            ctx.strokeStyle = boxBorder; ctx.lineWidth = boxLineW; ctx.stroke();
+
+            ctx.fillStyle = dateColor; ctx.font = `${st.highlight === "match" ? "800" : "700"} 9px ${FONT_STACK}`;
+            ctx.textAlign = "center"; ctx.textBaseline = "top";
+            ctx.fillText(`${DATES[dIdx].d.replace("-Dec", "")} ${DATES[dIdx].day.slice(0, 2)}`, bx + cellW / 2, by + 3.5);
+
+            const px = bx + 3, py = by + 16.5, pw = cellW - 6, ph = 18;
+            const pal = st.dim ? { bg1: "#E4E9EF", border: "#D1D9E2", text: "#8492A1" } : getShiftCanvasPalette(val);
+            drawRoundRect(ctx, px, py, pw, ph, 5); ctx.fillStyle = pal.bg1; ctx.fill();
+            ctx.strokeStyle = pal.border; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = pal.text; ctx.font = `700 9.5px ${FONT_STACK}`; ctx.textBaseline = "middle";
+            ctx.fillText(String(val), px + pw / 2, py + ph / 2 + 0.5, pw - 4);
+
+            if (DEC26_COMMENTS[COL_LETTERS[dIdx] + item.row]) {
+              ctx.fillStyle = st.dim ? "#8492A1" : "#ECC238";
+              ctx.beginPath(); ctx.arc(px + pw - 2, py + 1, 3.8, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = "#1F2933"; ctx.lineWidth = 1; ctx.stroke();
+            }
+            ctx.restore(); ctx.textAlign = "left";
+          });
+
+          const fmParts = getFloorManagerSummaryParts(item);
+          if (fmParts.length) {
+            const fy = cy + ch - 30;
+            ctx.fillStyle = "#E4E9EF"; ctx.fillRect(cx + 1, fy, cardW - 2, 28);
+            ctx.beginPath(); ctx.moveTo(cx, fy); ctx.lineTo(cx + cardW, fy);
+            ctx.strokeStyle = "#B0BCC9"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = "#24303C"; ctx.font = `700 10.5px ${FONT_STACK}`; ctx.textBaseline = "middle";
+            ctx.fillText(`Floor Mgr: ${fmParts.join(" • ")}`, cx + 12, fy + 14, cardW - 24);
+          }
+        }
+        rowY += rowHeights[r] + gap;
+      }
+
+      ctx.fillStyle = "#52606D"; ctx.font = `700 11px ${FONT_STACK}`; ctx.textBaseline = "middle";
+      ctx.fillText(`AGROBANK CONTACT CENTRE • DEC 2026 ROSTER • ${count} CARD${count > 1 ? "S" : ""} EXPORTED`, pad, totalH - pad - 8);
+      return { canvas, count };
+    }
+
+    function updateExportPreview() {
+      const fmt = document.getElementById("exportFormatSelect").value;
+      const mime = fmt === "jpeg" ? "image/jpeg" : fmt === "webp" ? "image/webp" : "image/png";
+      const extLabel = fmt === "jpeg" ? "JPG" : fmt.toUpperCase();
+      const res = renderExportCanvas();
+      lastExportCanvas = res.canvas;
+      document.getElementById("exportPreviewImg").src = res.canvas.toDataURL(mime, 0.94);
+      document.getElementById("exportDownloadBtn").textContent = `Download ${extLabel}`;
+      document.getElementById("exportMetaTxt").textContent = `${res.count} staff card${res.count > 1 ? "s" : ""} • ${res.canvas.width}×${res.canvas.height}px (${extLabel})`;
+    }
+
+    function openExportModal() {
+      if (!buildExportPayload().cards.length) { showToast("No matching staff to export."); return; }
+      document.getElementById("exportModalBackdrop").classList.add("open");
+      updateExportPreview();
+    }
+
+    function closeExportModal() { document.getElementById("exportModalBackdrop").classList.remove("open"); }
+
+    function downloadExportedImage() {
+      if (!lastExportCanvas) updateExportPreview();
+      const fmt = document.getElementById("exportFormatSelect").value;
+      const mime = fmt === "jpeg" ? "image/jpeg" : fmt === "webp" ? "image/webp" : "image/png";
+      const ext = fmt === "jpeg" ? "jpg" : fmt;
+      const now = getPcNow();
+      const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+      const filename = `${currentViewMode === "compare" ? "Agrobank-Dec2026-Compare" : "Agrobank-Dec2026-Roster"}-${stamp}.${ext}`;
+
+      lastExportCanvas.toBlob(blob => {
+        if (!blob) {
+          const link = document.createElement("a");
+          link.download = filename;
+          link.href = lastExportCanvas.toDataURL(mime, 0.94);
+          link.click();
+          showToast(`Exported ${ext.toUpperCase()}!`);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.download = filename; link.href = url;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showToast(`Downloaded ${filename}`);
+      }, mime, 0.94);
+    }
+
+    function copyExportedImageToClipboard() {
+      if (!lastExportCanvas) updateExportPreview();
+      if (!navigator.clipboard || typeof ClipboardItem === "undefined") { showToast("Copy image not supported here — please use Download!"); return; }
+      lastExportCanvas.toBlob(blob => {
+        if (!blob) { showToast("Could not create image — please use Download!"); return; }
+        navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+          .then(() => showToast("Roster image copied to clipboard!"))
+          .catch(() => showToast("Browser blocked image copy — please use Download!"));
+      }, "image/png");
+    }
+
+    const tooltipBox = document.getElementById("tooltipBox");
+    function showCommentPopup(target, clientX, clientY) {
+      tooltipBox.innerHTML = `<strong style="color:#ECC238">${escapeHtml(target.dataset.staff || "")}</strong><br>${escapeHtml(target.dataset.comment || "")}<br><span style="color:#CBD5E1;font-size:.7rem;">By: ${escapeHtml(target.dataset.author || "")}</span>`;
+      tooltipBox.style.display = "block";
+      tooltipBox.style.left = Math.max(10, Math.min(clientX + 12, window.innerWidth - 300)) + "px";
+      tooltipBox.style.top = Math.max(10, Math.min(clientY + 12, window.innerHeight - 110)) + "px";
+    }
+
+    document.addEventListener("mousemove", e => {
+      const target = e.target.closest(".has-comment");
+      if (!target) { tooltipBox.style.display = "none"; return; }
+      showCommentPopup(target, e.clientX, e.clientY);
+    });
+
+    document.addEventListener("click", e => {
+      const target = e.target.closest(".has-comment");
+      if (!target) { tooltipBox.style.display = "none"; return; }
+      showCommentPopup(target, e.clientX || 20, e.clientY || 120);
+    });
+
+    document.getElementById("btnCardsView").addEventListener("click", () => setViewMode("cards"));
+    document.getElementById("btnCompareView").addEventListener("click", () => setViewMode("compare"));
+    document.getElementById("btnAdminView").addEventListener("click", () => setViewMode("admin"));
+
+    document.getElementById("adminLockForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("adminPasswordInput");
+      const errEl = document.getElementById("adminLockError");
+      if (input.value === ADMIN_PASSWORD) {
+        adminUnlocked = true; input.value = ""; errEl.textContent = "";
+        renderAdminView(); showToast("Admin mode unlocked!");
+      } else {
+        errEl.textContent = "Wrong password. Please try again.";
+        input.focus(); input.select();
+      }
+    });
+
+    document.getElementById("adminLockBtn").addEventListener("click", () => { adminUnlocked = false; renderAdminView(); showToast("Admin mode locked."); });
+    document.getElementById("adminSaveLocalBtn").addEventListener("click", () => saveToLocalStorage(true));
+    document.getElementById("adminDownloadHtmlBtn").addEventListener("click", downloadUpdatedHtmlFile);
+    document.getElementById("adminExportJsonBtn").addEventListener("click", exportJsonBackup);
+    document.getElementById("adminImportJsonBtn").addEventListener("click", () => document.getElementById("adminImportJsonInput").click());
+    document.getElementById("adminImportJsonInput").addEventListener("change", e => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importJsonBackupFile(file);
+      e.target.value = "";
+    });
+
+    ["waDateFilter", "waTypeFilter", "waStaffFilter", "waTlSelect"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", renderWaReminderPanel);
+    });
+
+    document.getElementById("waDetectedChips").addEventListener("click", e => {
+      const chip = e.target.closest("[data-wa-row]");
+      if (!chip) return;
+      document.getElementById("waStaffFilter").value = chip.dataset.waRow;
+      renderWaReminderPanel();
+    });
+
+    document.getElementById("waRefreshBtn").addEventListener("click", () => { renderWaReminderPanel(); showToast("WhatsApp reminder regenerated."); });
+    document.getElementById("waCopyBtn").addEventListener("click", () => {
+      const text = document.getElementById("waMessageOutput").value.trim();
+      if (!text) { showToast("No reminder text to copy."); return; }
+      copyTextToClipboard(text, "WhatsApp formal reminder copied!");
+    });
+    document.getElementById("waSendBtn").addEventListener("click", () => {
+      const text = document.getElementById("waMessageOutput").value.trim();
+      if (!text) { showToast("No reminder text to send."); return; }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      showToast("Opening WhatsApp with formal reminder...");
+    });
+
+    document.getElementById("adminResetDefaultBtn").addEventListener("click", () => {
+      if (!confirm("Reset all shifts, notes, Floor Manager & logs back to original file data? This will clear saved edits in browser localStorage.")) return;
+      const fresh = deepClone(DEFAULT_DATA_SNAPSHOT);
+      DEC26_COMMENTS = fresh.DEC26_COMMENTS;
+      MAIN_ROSTER_ROWS = fresh.MAIN_ROSTER_ROWS;
+      CCS_TL_ROWS = fresh.CCS_TL_ROWS;
+      FLOOR_MANAGER_ROWS = fresh.FLOOR_MANAGER_ROWS;
+      ADMIN_CHANGE_LOGS = fresh.ADMIN_CHANGE_LOGS;
+      BAKED_TIMESTAMP = 0; lastSavedAt = 0;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      updateAdminSaveStatus(); populateNameControls(); refreshAllRosterViews(); renderAdminView();
+      showToast("Restored original file data.");
+    });
+
+    document.getElementById("adminToggleFmBtn").addEventListener("click", () => {
+      const box = document.getElementById("adminFmBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) syncAdminFmSelectors();
+    });
+    document.getElementById("adminFmDate").addEventListener("change", syncAdminFmSelectors);
+
+    document.getElementById("adminFmApplyBtn").addEventListener("click", () => {
+      const idx = Number(document.getElementById("adminFmDate").value || 0);
+      const fullVal = document.getElementById("adminFmFull").value;
+      const t57Val = document.getElementById("adminFmTemp57").value;
+      const t67Val = document.getElementById("adminFmTemp67").value;
+
+      if (FLOOR_MANAGER_ROWS[0]) FLOOR_MANAGER_ROWS[0].days[idx] = fullVal;
+      if (FLOOR_MANAGER_ROWS[3]) FLOOR_MANAGER_ROWS[3].days[idx] = t57Val;
+      if (FLOOR_MANAGER_ROWS[4]) FLOOR_MANAGER_ROWS[4].days[idx] = t67Val;
+
+      addAdminLog({ type: "FM", staff: "", date: `${DATES[idx].d} (${DATES[idx].day})`, detail: `Full: ${fullVal || "None"} | 5-7pm: ${t57Val || "None"} | 6-7pm: ${t67Val || "None"}` });
+      saveToLocalStorage(false); refreshAllRosterViews(); renderAdminStaffEditor(); renderAdminLogList();
+      showToast(`Floor Manager updated for ${DATES[idx].d}`);
+    });
+
+    document.getElementById("adminStaffSelect").addEventListener("change", renderAdminStaffEditor);
+    document.getElementById("adminPrevStaffBtn").addEventListener("click", () => {
+      const sel = document.getElementById("adminStaffSelect");
+      sel.selectedIndex = sel.selectedIndex > 0 ? sel.selectedIndex - 1 : sel.options.length - 1;
+      renderAdminStaffEditor();
+    });
+    document.getElementById("adminNextStaffBtn").addEventListener("click", () => {
+      const sel = document.getElementById("adminStaffSelect");
+      sel.selectedIndex = sel.selectedIndex < sel.options.length - 1 ? sel.selectedIndex + 1 : 0;
+      renderAdminStaffEditor();
+    });
+
+    document.getElementById("adminPaintBar").addEventListener("click", e => {
+      const btn = e.target.closest(".admin-paint-btn");
+      if (!btn) return;
+      adminPaintShift = btn.dataset.paint || "";
+      document.querySelectorAll("#adminPaintBar .admin-paint-btn").forEach(b => b.classList.toggle("active-paint", b === btn));
+    });
+
+    document.getElementById("adminCalendarGrid").addEventListener("click", e => {
+      const box = e.target.closest(".admin-day-box");
+      if (!box) return;
+      const dayIdx = Number(box.dataset.adminDay);
+      if (adminPaintShift) setAdminShiftForDay(dayIdx, adminPaintShift);
+      else { adminSelectedDayIdx = dayIdx; renderAdminStaffEditor(); }
+    });
+
+    document.getElementById("adminDayQuickGrid").addEventListener("click", e => {
+      const btn = e.target.closest("[data-set-shift]");
+      if (btn) setAdminShiftForDay(adminSelectedDayIdx, btn.dataset.setShift);
+    });
+
+    document.getElementById("adminApplyCustomShiftBtn").addEventListener("click", () => {
+      const val = document.getElementById("adminCustomShiftInput").value.trim();
+      if (!val) { showToast("Please enter a shift code."); return; }
+      setAdminShiftForDay(adminSelectedDayIdx, val);
+    });
+    document.getElementById("adminCustomShiftInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("adminApplyCustomShiftBtn").click(); }
+    });
+
+    document.getElementById("adminSaveNoteBtn").addEventListener("click", () => {
+      const item = getAdminSelectedStaff();
+      if (!item) return;
+      const coord = COL_LETTERS[adminSelectedDayIdx] + item.row;
+      const noteText = document.getElementById("adminCommentText").value.trim();
+      const authorText = document.getElementById("adminCommentAuthor").value.trim() || DEFAULT_AUTHOR;
+      const cleanName = item.name.replace(" - AGRONETBIZ Hotline", "");
+
+      if (!noteText) {
+        delete DEC26_COMMENTS[coord];
+        addAdminLog({ type: "NOTE", staff: cleanName, date: `${DATES[adminSelectedDayIdx].d} (${DATES[adminSelectedDayIdx].day})`, detail: "Cleared note" });
+        saveToLocalStorage(false); refreshAllRosterViews(); renderAdminStaffEditor(); renderAdminLogList();
+        showToast("Empty note removed.");
+        return;
+      }
+
+      DEC26_COMMENTS[coord] = { author: authorText, staff: `${cleanName} (${DATES[adminSelectedDayIdx].d})`, text: noteText };
+      addAdminLog({ type: "NOTE", staff: cleanName, date: `${DATES[adminSelectedDayIdx].d} (${DATES[adminSelectedDayIdx].day})`, detail: `Set note: "${noteText}"` });
+      saveToLocalStorage(false); refreshAllRosterViews(); renderAdminStaffEditor(); renderAdminLogList();
+      showToast(`Note saved for ${cleanName} (${DATES[adminSelectedDayIdx].d})`);
+    });
+
+    document.getElementById("adminClearNoteBtn").addEventListener("click", () => {
+      const item = getAdminSelectedStaff();
+      if (!item) return;
+      const coord = COL_LETTERS[adminSelectedDayIdx] + item.row;
+      const cleanName = item.name.replace(" - AGRONETBIZ Hotline", "");
+      if (DEC26_COMMENTS[coord]) {
+        delete DEC26_COMMENTS[coord];
+        addAdminLog({ type: "NOTE", staff: cleanName, date: `${DATES[adminSelectedDayIdx].d} (${DATES[adminSelectedDayIdx].day})`, detail: "Cleared note" });
+        saveToLocalStorage(false); refreshAllRosterViews(); renderAdminStaffEditor(); renderAdminLogList();
+      }
+      showToast("Note cleared.");
+    });
+
+    document.getElementById("adminLogFilter").addEventListener("change", renderAdminLogList);
+    document.getElementById("adminCopyLogBtn").addEventListener("click", () => copyTextToClipboard(buildAdminLogText(), "Change log copied to clipboard!"));
+    document.getElementById("adminDownloadLogBtn").addEventListener("click", () => downloadTextReport(buildAdminLogText(), "Agrobank-Dec2026-ChangeLog"));
+    document.getElementById("adminClearLogBtn").addEventListener("click", () => {
+      if (!ADMIN_CHANGE_LOGS.length) { showToast("Change log is already empty."); return; }
+      if (!confirm("Clear all recorded entries in the Change Log?")) return;
+      ADMIN_CHANGE_LOGS = [];
+      saveToLocalStorage(false); renderAdminLogList(); showToast("Change log cleared.");
+    });
+
+    ["cmpStaff1", "cmpStaff2", "cmpStaff3", "cmpStaff4", "cmpStaffFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderStaffComparison);
+    });
+    document.querySelectorAll("#compareQuickChips .legend-chip").forEach(chip => {
+      chip.addEventListener("click", () => { cmpQuickShift = cmpQuickShift === chip.dataset.quick ? "" : chip.dataset.quick; renderStaffComparison(); });
+    });
+    document.getElementById("clearCompareBtn").addEventListener("click", () => {
+      cmpQuickShift = "";
+      document.getElementById("cmpStaffFilter").value = "all";
+      document.getElementById("cmpStaff3").value = "";
+      document.getElementById("cmpStaff4").value = "";
+      renderStaffComparison();
+    });
+    document.getElementById("copyCompareTextBtn").addEventListener("click", () => copyTextToClipboard(buildCompareText(), "Comparison text copied to clipboard!"));
+
+    document.getElementById("exportImageBtn").addEventListener("click", openExportModal);
+    document.getElementById("exportCompareImageBtn").addEventListener("click", openExportModal);
+    document.getElementById("exportModalClose").addEventListener("click", closeExportModal);
+    document.getElementById("exportModalBackdrop").addEventListener("click", e => { if (e.target === e.currentTarget) closeExportModal(); });
+    document.getElementById("exportFormatSelect").addEventListener("change", updateExportPreview);
+    document.getElementById("exportColumnsSelect").addEventListener("change", updateExportPreview);
+    document.getElementById("exportIncludeLegend").addEventListener("change", updateExportPreview);
+    document.getElementById("exportDownloadBtn").addEventListener("click", downloadExportedImage);
+    document.getElementById("exportCopyImgBtn").addEventListener("click", copyExportedImageToClipboard);
+
+    document.getElementById("searchInput").addEventListener("input", () => {
+      if (document.getElementById("searchInput").value.trim().length > 0) document.getElementById("nameFilter").value = "all";
+      applyFilters();
+    });
+    document.getElementById("nameFilter").addEventListener("change", () => {
+      if (document.getElementById("nameFilter").value !== "all") document.getElementById("searchInput").value = "";
+      applyFilters();
+    });
+    document.getElementById("groupFilter").addEventListener("change", applyFilters);
+    document.getElementById("shiftFilter").addEventListener("change", applyFilters);
+    document.getElementById("dateFilter").addEventListener("change", applyFilters);
+    document.getElementById("clearSearchBtn").addEventListener("click", () => { document.getElementById("searchInput").value = ""; applyFilters(); document.getElementById("searchInput").focus(); });
+
+    document.getElementById("resetFiltersBtn").addEventListener("click", e => {
+      const btn = e.currentTarget;
+      btn.classList.remove("booming"); void btn.offsetWidth; btn.classList.add("booming");
+      setTimeout(() => btn.classList.remove("booming"), 500);
+      triggerPageShakeAndRasenganFlare();
+      document.getElementById("searchInput").value = "";
+      document.getElementById("nameFilter").value = "all";
+      document.getElementById("groupFilter").value = "all";
+      document.getElementById("shiftFilter").value = "all";
+      document.getElementById("dateFilter").value = "all";
+      applyFilters();
+      showToast("All filters reset.");
+    });
+
+    document.getElementById("toggleReportBtn").addEventListener("click", () => {
+      const panel = document.getElementById("reportPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) document.getElementById("reportOutput").value = buildSearchReport();
+    });
+    document.getElementById("closeReportBtn").addEventListener("click", () => document.getElementById("reportPanel").classList.remove("open"));
+    document.getElementById("copyPanelBtn").addEventListener("click", () => copyTextToClipboard(document.getElementById("reportOutput").value || buildSearchReport()));
+    document.getElementById("downloadTxtBtn").addEventListener("click", () => downloadTextReport(document.getElementById("reportOutput").value || buildSearchReport()));
+    document.getElementById("reportFormat").addEventListener("change", updateReportBox);
+    document.getElementById("reportExcludeOff").addEventListener("change", updateReportBox);
+    document.getElementById("reportIncludeExtra").addEventListener("change", updateReportBox);
+
+    document.querySelectorAll("#mainToolbar .legend-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const sel = document.getElementById("shiftFilter");
+        sel.value = sel.value === chip.dataset.quick ? "all" : chip.dataset.quick;
+        applyFilters();
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      const searchEl = document.getElementById("searchInput");
+      if (e.key === "/" && document.activeElement !== searchEl && currentViewMode === "cards") {
+        e.preventDefault(); searchEl.focus();
+      } else if (e.key === "Escape") {
+        if (document.getElementById("exportModalBackdrop").classList.contains("open")) { closeExportModal(); return; }
+        if (currentViewMode === "cards") { searchEl.value = ""; document.getElementById("nameFilter").value = "all"; searchEl.blur(); applyFilters(); }
+        tooltipBox.style.display = "none";
+      }
+    });
+
+    loadFromLocalStorage();
+    updatePcClock();
+    setInterval(updatePcClock, 1000);
+    populateNameControls();
+    populateDateDropdown();
+    renderMobileCards();
+    updateKpiSummary();
+    updateAdminSaveStatus();
+    setViewMode("cards");
+    applyFilters();
+  </script>
+</body>
+</html>
