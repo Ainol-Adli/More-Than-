@@ -14,6 +14,8 @@ import com.example.data.RosterRepository
 import com.example.data.RosterSnapshot
 import com.example.data.StaffRow
 import com.example.data.UnplannedStaffGroup
+import com.example.data.UserPreferences
+import com.example.data.UserPreferencesRepository
 import com.example.domain.ExportCardModel
 import com.example.domain.ExportDayState
 import com.example.domain.ExportImageFormat
@@ -23,7 +25,9 @@ import com.example.domain.ReportFormat
 import com.example.domain.RosterReportGenerator
 import com.example.domain.WhatsAppImportPreview
 import com.example.domain.WhatsAppTxtImporter
+import com.example.notifications.RosterNotificationManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -44,6 +48,7 @@ import java.util.Locale
 
 enum class AppTab(val label: String) {
     ROSTER("Roster"),
+    TEAM_CALENDAR("Calendar"),
     ADMIN("Admin")
 }
 
@@ -109,12 +114,19 @@ data class ToastMessageEvent(
 class RosterViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = RosterRepository(RosterDatabase.getInstance(application).rosterDao())
+    private val prefsRepository = UserPreferencesRepository(application)
     private val clockFormatter = SimpleDateFormat("EEE, dd MMM yyyy • hh:mm:ss a", Locale.US)
 
     val snapshot: StateFlow<RosterSnapshot> = repository.snapshotFlow.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = DefaultRosterData.defaultSnapshot()
+    )
+
+    val userPrefs: StateFlow<UserPreferences> = prefsRepository.preferencesFlow.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = UserPreferences()
     )
 
     private val _currentTab = MutableStateFlow(AppTab.ROSTER)
@@ -152,10 +164,19 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
     private val _isParsingTxt = MutableStateFlow(false)
     val isParsingTxt: StateFlow<Boolean> = _isParsingTxt.asStateFlow()
 
+    private val _profileAlertsDialogOpen = MutableStateFlow(false)
+    val profileAlertsDialogOpen: StateFlow<Boolean> = _profileAlertsDialogOpen.asStateFlow()
+
+    private val _teamCalendarDateIdx = MutableStateFlow(
+        detectDec2026Index().takeIf { it in DefaultRosterData.DATES.indices } ?: 0
+    )
+    val teamCalendarDateIdx: StateFlow<Int> = _teamCalendarDateIdx.asStateFlow()
+
     private val _toastMessages = MutableSharedFlow<ToastMessageEvent>(extraBufferCapacity = 8)
     val toastMessages = _toastMessages.asSharedFlow()
 
     private var lastUndoSnapshot: RosterSnapshot? = null
+    private var lastAutoWaMessage: String = ""
 
     val filteredStaff: StateFlow<List<StaffRow>> = combine(snapshot, _filters) { snap, f ->
         RosterReportGenerator.filterStaff(
@@ -187,6 +208,24 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         viewModelScope.launch {
+            val savedPrefs = prefsRepository.preferencesFlow.first()
+            if (savedPrefs.rememberDefaultFilters) {
+                val todayIdx = detectDec2026Index().takeIf { it in DefaultRosterData.DATES.indices }
+                _filters.update { cur ->
+                    cur.copy(
+                        groupFilter = savedPrefs.defaultGroupFilter,
+                        shiftFilter = savedPrefs.defaultShiftFilter,
+                        isCompactDaily = savedPrefs.defaultCompactDaily,
+                        dateIndex = if (savedPrefs.defaultCompactDaily && cur.dateIndex == null) {
+                            todayIdx ?: 0
+                        } else {
+                            cur.dateIndex
+                        }
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
             while (true) {
                 _clockText.value = formatDeviceClock()
                 delay(1000)
@@ -196,6 +235,12 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             snapshot.collect { snap ->
                 refreshWaMessageInternal(snap, _adminState.value)
             }
+        }
+        viewModelScope.launch {
+            combine(snapshot, userPrefs) { snap, prefs -> snap to prefs }
+                .collect { (snap, prefs) ->
+                    RosterNotificationManager.syncSchedules(getApplication(), snap, prefs)
+                }
         }
     }
 
@@ -218,6 +263,19 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
 
     fun selectTab(tab: AppTab) {
         _currentTab.value = tab
+    }
+
+    fun selectTeamCalendarDate(dayIndex: Int) {
+        _teamCalendarDateIdx.value = dayIndex.coerceIn(0, DefaultRosterData.DATES.lastIndex)
+    }
+
+    fun stepTeamCalendarDate(delta: Int) {
+        val total = DefaultRosterData.DATES.size
+        _teamCalendarDateIdx.update { cur -> (cur + delta + total) % total }
+    }
+
+    fun buildDayDeploymentText(dayIndex: Int): String {
+        return RosterReportGenerator.buildDayDeploymentWhatsAppText(snapshot.value, dayIndex)
     }
 
     fun inspectDay(staffRow: StaffRow, dayIndex: Int) {
@@ -904,7 +962,14 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             dateFilterIndex = admin.waDateFilterIdx,
             tlLabel = admin.waTlLabel
         )
-        _adminState.update { it.copy(waTargetStaffRow = validTarget, waMessage = msg) }
+        val shouldOverwrite = admin.waMessage.isBlank() || admin.waMessage == lastAutoWaMessage
+        lastAutoWaMessage = msg
+        _adminState.update {
+            it.copy(
+                waTargetStaffRow = validTarget,
+                waMessage = if (shouldOverwrite) msg else it.waMessage
+            )
+        }
     }
 
     private fun refreshWaMessageInto(admin: AdminUiState): AdminUiState {
@@ -918,6 +983,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             dateFilterIndex = admin.waDateFilterIdx,
             tlLabel = admin.waTlLabel
         )
+        lastAutoWaMessage = msg
         return admin.copy(waTargetStaffRow = validTarget, waMessage = msg)
     }
 
@@ -1334,5 +1400,147 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
 
     fun notifyMessage(msg: String) {
         emitToast(msg)
+    }
+
+    // --- Pinned Profile, Default Filter Memory & Local Notifications ---
+    fun openProfileAlertsDialog() {
+        _profileAlertsDialogOpen.value = true
+    }
+
+    fun closeProfileAlertsDialog() {
+        _profileAlertsDialogOpen.value = false
+    }
+
+    fun pinMyProfile(staffRow: Int?) {
+        viewModelScope.launch {
+            prefsRepository.setPinnedStaffRow(staffRow)
+        }
+        val staffName = staffRow?.let { r -> snapshot.value.allStaff.find { it.row == r }?.cleanName }
+        emitToast(
+            if (staffName != null) "Pinned $staffName as My Profile!"
+            else "My Profile unpinned."
+        )
+    }
+
+    fun toggleQuickPinProfile(staffRow: Int) {
+        val currentPinned = userPrefs.value.pinnedStaffRow
+        if (currentPinned == staffRow) {
+            pinMyProfile(null)
+        } else {
+            pinMyProfile(staffRow)
+        }
+        _quickActionStaff.value = null
+    }
+
+    fun togglePinnedProfileFilter() {
+        val pinnedRow = userPrefs.value.pinnedStaffRow ?: return
+        _filters.update { cur ->
+            val nextRow = if (cur.selectedStaffRow == pinnedRow) null else pinnedRow
+            cur.copy(selectedStaffRow = nextRow, searchQuery = "")
+        }
+    }
+
+    fun setRememberDefaultFilters(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepository.setRememberDefaultFilters(enabled)
+        }
+        emitToast(
+            if (enabled) "Default launch filters enabled."
+            else "Launch filter memory paused."
+        )
+    }
+
+    fun saveCurrentFiltersAsDefault() {
+        val cur = _filters.value
+        viewModelScope.launch {
+            prefsRepository.saveDefaultFilters(
+                groupFilter = cur.groupFilter,
+                shiftFilter = cur.shiftFilter,
+                compactDaily = cur.isCompactDaily
+            )
+            prefsRepository.setRememberDefaultFilters(true)
+        }
+        emitToast("Saved current filters as default launch view!")
+    }
+
+    fun resetDefaultFilters() {
+        viewModelScope.launch {
+            prefsRepository.saveDefaultFilters(
+                groupFilter = "all",
+                shiftFilter = "all",
+                compactDaily = false
+            )
+        }
+        _filters.value = RosterFilterState()
+        emitToast("Default launch filters cleared.")
+    }
+
+    fun setNotifyEssReminder(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepository.setNotifyEssReminder(enabled)
+        }
+        emitToast(
+            if (enabled) "10:30 AM ESS reminder scheduled!"
+            else "10:30 AM ESS reminder turned off."
+        )
+    }
+
+    fun setNotifyShiftOt(enabled: Boolean) {
+        viewModelScope.launch {
+            prefsRepository.setNotifyShiftOt(enabled)
+        }
+        val msg = when {
+            !enabled -> "Personal Shift & OT alerts turned off."
+            userPrefs.value.pinnedStaffRow == null -> "Enabled! Pin your staff profile above to schedule alerts."
+            else -> "Personal Shift & OT alerts scheduled (${userPrefs.value.preAlertMinutes}m before)."
+        }
+        emitToast(msg)
+    }
+
+    fun setPreAlertMinutes(minutes: Int) {
+        viewModelScope.launch {
+            prefsRepository.setPreAlertMinutes(minutes)
+        }
+        emitToast("Pre-shift & OT lead time set to ${minutes}m.")
+    }
+
+    fun sendTestEssAlert() {
+        val posted = RosterNotificationManager.postEssNotification(
+            context = getApplication(),
+            snapshot = snapshot.value,
+            isTest = true
+        )
+        emitToast(
+            if (posted) "Test ESS alert sent to notification shade!"
+            else "Allow notification permission to send alerts."
+        )
+    }
+
+    fun sendTestPersonalAlert() {
+        val posted = RosterNotificationManager.sendTestPersonalNotification(
+            context = getApplication(),
+            snapshot = snapshot.value,
+            prefs = userPrefs.value
+        )
+        emitToast(
+            if (posted) "Test Shift / OT alert sent!"
+            else "Pin your profile & allow notifications first."
+        )
+    }
+
+    fun openAdminEssFromNotification() {
+        val todayIdx = detectDec2026Index().takeIf { it in DefaultRosterData.DATES.indices }
+        _adminState.update {
+            val next = it.copy(waDateFilterIdx = todayIdx ?: it.waDateFilterIdx)
+            refreshWaMessageInto(next)
+        }
+        _currentTab.value = AppTab.ADMIN
+    }
+
+    fun openPinnedProfileFromNotification(staffRow: Int) {
+        _currentTab.value = AppTab.ROSTER
+        _filters.update {
+            it.copy(selectedStaffRow = staffRow, searchQuery = "")
+        }
     }
 }

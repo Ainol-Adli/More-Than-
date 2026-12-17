@@ -299,4 +299,51 @@ class ExampleUnitTest {
         assertTrue(waOtText.contains("01/12/2026"))
         assertTrue(waOtText.contains("Amir Syahmi : 8am-9am & 5pm-6pm"))
     }
+
+    @Test
+    fun notificationComputationsDetectEssDueAndNextPersonalShiftOt() {
+        val snap = DefaultRosterData.defaultSnapshot()
+        // Shuhada (row 6) has CL on Dec 1 (idx 0) and Dec 2 (idx 1), returns Dec 3 (8AM, idx 2)
+        val essDueOnDec3 = com.example.notifications.RosterNotificationManager.computeEssReminderContent(
+            snapshot = snap,
+            todayDecIndex = 2,
+            includeOverviewIfNotDueToday = false
+        )
+        assertTrue(essDueOnDec3 != null)
+        assertTrue(essDueOnDec3!!.dueTodayCount >= 1)
+        assertTrue(essDueOnDec3.body.contains("Shuhada"))
+
+        // Amir Syahmi (row 25) on Dec 10, 2026 at 12:00 PM -> next upcoming Dec 2026 alert should find his next shift or OT
+        val cal = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.YEAR, 2026)
+            set(java.util.Calendar.MONTH, java.util.Calendar.DECEMBER)
+            set(java.util.Calendar.DAY_OF_MONTH, 10)
+            set(java.util.Calendar.HOUR_OF_DAY, 12)
+            set(java.util.Calendar.MINUTE, 0)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val nextAlert = com.example.notifications.RosterNotificationManager.computeNextPersonalAlert(
+            snapshot = snap,
+            pinnedStaffRow = 25,
+            leadMinutes = 45,
+            nowMillis = cal.timeInMillis
+        )
+        assertTrue(nextAlert != null)
+        assertTrue(nextAlert!!.triggerAtMillis > cal.timeInMillis)
+        assertTrue(nextAlert.title.contains("Amir Syahmi"))
+    }
+
+    @Test
+    fun buildDayDeploymentWhatsAppTextIncludesAgentAndTl() {
+        val snap = DefaultRosterData.defaultSnapshot()
+        // Day index 15 = 16-Dec-2026 (Wed)
+        val txt = RosterReportGenerator.buildDayDeploymentWhatsAppText(snap, 15)
+        assertTrue(txt.contains("16-Dec-2026 (Wed)"))
+        assertTrue(txt.contains("TEAM LEADER (TL):"))
+        assertTrue(txt.contains("Hazim"))
+        assertTrue(txt.contains("Mohd Ainol"))
+        assertTrue(txt.contains("Agents/CCS + 2 TL"))
+        assertTrue(txt.contains("Floor Mgr:"))
+    }
 }

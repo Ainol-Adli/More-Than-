@@ -391,6 +391,7 @@ fun StaffCalendarCard(
     onDayClick: (Int) -> Unit,
     onCardLongClick: (() -> Unit)? = null,
     todayDecIndex: Int = -1,
+    isPinned: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
@@ -429,7 +430,10 @@ fun StaffCalendarCard(
             ),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        border = BorderStroke(
+            width = if (isPinned) 1.6.dp else 1.dp,
+            color = if (isPinned) AgroGoldBorder else MaterialTheme.colorScheme.outline
+        )
     ) {
         Column {
             // Card Header with subtle top sheen
@@ -467,6 +471,20 @@ fun StaffCalendarCard(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
+                            if (isPinned) {
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = AgroGoldSoft,
+                                    border = BorderStroke(1.dp, AgroGoldBorder)
+                                ) {
+                                    Text(
+                                        text = "MY PROFILE",
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp, fontWeight = FontWeight.Bold),
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
                             if (staff.isHotline) {
                                 Surface(
                                     shape = RoundedCornerShape(999.dp),

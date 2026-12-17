@@ -37,8 +37,10 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -70,8 +72,10 @@ import androidx.compose.ui.unit.dp
 import android.provider.OpenableColumns
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.notifications.RosterNotificationManager
 import com.example.ui.screens.ImportPreviewConfirmDialog
 import com.example.domain.RosterImageRenderer
 import com.example.ui.AppTab
@@ -79,10 +83,12 @@ import com.example.ui.RosterViewModel
 import com.example.ui.components.CrmtdLauncherIntro
 import com.example.ui.components.DayDetailBottomSheet
 import com.example.ui.components.ExportImageDialog
+import com.example.ui.components.ProfileAndAlertsDialog
 import com.example.ui.components.StaffQuickActionsDialog
 import com.example.ui.components.TextReportDialog
 import com.example.ui.screens.AdminScreen
 import com.example.ui.screens.RosterScreen
+import com.example.ui.screens.TeamCalendarScreen
 import com.example.ui.theme.AgroRedDark
 import com.example.ui.theme.AgroRedSoft
 import com.example.ui.theme.AgroRosterTheme
@@ -95,8 +101,13 @@ import java.util.Date
 import java.util.Locale
 
 class MainActivity : ComponentActivity() {
+    private var pendingExternalIntent by mutableStateOf<Intent?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            pendingExternalIntent = intent
+        }
         enableHighRefreshRate()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -106,7 +117,13 @@ class MainActivity : ComponentActivity() {
             AgroRosterTheme {
                 var showLauncherIntro by rememberSaveable { mutableStateOf(true) }
                 Box(modifier = Modifier.fillMaxSize()) {
-                    AgroRosterApp()
+                    AgroRosterApp(
+                        incomingIntent = pendingExternalIntent,
+                        onConsumeIncomingIntent = {
+                            pendingExternalIntent = null
+                            setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                        }
+                    )
                     AnimatedVisibility(
                         visible = showLauncherIntro,
                         exit = fadeOut(animationSpec = tween(durationMillis = 400))
@@ -116,6 +133,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingExternalIntent = intent
     }
 
     private fun enableHighRefreshRate() {
@@ -147,12 +170,15 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AgroRosterApp(
+    incomingIntent: Intent? = null,
+    onConsumeIncomingIntent: () -> Unit = {},
     viewModel: RosterViewModel = viewModel()
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
     val snapshot by viewModel.snapshot.collectAsStateWithLifecycle()
+    val userPrefs by viewModel.userPrefs.collectAsStateWithLifecycle()
     val currentTab by viewModel.currentTab.collectAsStateWithLifecycle()
     val filters by viewModel.filters.collectAsStateWithLifecycle()
     val filteredStaff by viewModel.filteredStaff.collectAsStateWithLifecycle()
@@ -164,11 +190,68 @@ fun AgroRosterApp(
     val quickActionStaff by viewModel.quickActionStaff.collectAsStateWithLifecycle()
     val importPreview by viewModel.importPreview.collectAsStateWithLifecycle()
     val isParsingTxt by viewModel.isParsingTxt.collectAsStateWithLifecycle()
+    val profileAlertsOpen by viewModel.profileAlertsDialogOpen.collectAsStateWithLifecycle()
+    val teamCalendarDateIdx by viewModel.teamCalendarDateIdx.collectAsStateWithLifecycle()
 
     val coroutineScope = rememberCoroutineScope()
     val todayDecIndex = remember { viewModel.detectDec2026Index() }
     val rosterListState = rememberLazyListState()
+    val teamCalendarListState = rememberLazyListState()
     val adminListState = rememberLazyListState()
+
+    LaunchedEffect(incomingIntent) {
+        val extIntent = incomingIntent ?: return@LaunchedEffect
+        when {
+            extIntent.action == Intent.ACTION_SEND -> {
+                val sharedUri = IntentCompat.getParcelableExtra(extIntent, Intent.EXTRA_STREAM, Uri::class.java)
+                val sharedText = extIntent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
+                onConsumeIncomingIntent()
+
+                if (sharedUri != null) {
+                    val readResult = withContext(Dispatchers.IO) {
+                        runCatching {
+                            val fileName = resolveDisplayName(context, sharedUri)
+                            val text = context.contentResolver.openInputStream(sharedUri)?.use { stream ->
+                                stream.bufferedReader(Charsets.UTF_8).readText()
+                            }.orEmpty()
+                            fileName to text
+                        }
+                    }
+                    readResult.onSuccess { (fileName, text) ->
+                        if (text.isNotBlank()) {
+                            viewModel.parseUploadedTxtFile(text, fileName)
+                        } else if (sharedText.isNotBlank()) {
+                            viewModel.parseUploadedTxtFile(sharedText, "WhatsApp Shared Chat")
+                        } else {
+                            viewModel.notifyMessage("Shared file was empty.")
+                        }
+                    }.onFailure {
+                        if (sharedText.isNotBlank()) {
+                            viewModel.parseUploadedTxtFile(sharedText, "WhatsApp Shared Chat")
+                        } else {
+                            viewModel.notifyMessage("Could not read shared WhatsApp file.")
+                        }
+                    }
+                } else if (sharedText.isNotBlank()) {
+                    viewModel.parseUploadedTxtFile(sharedText, "WhatsApp Shared Chat")
+                }
+            }
+
+            extIntent.hasExtra(RosterNotificationManager.EXTRA_NOTIFICATION_ACTION) -> {
+                val navAction = extIntent.getStringExtra(RosterNotificationManager.EXTRA_NOTIFICATION_ACTION)
+                val staffRow = extIntent.getIntExtra(RosterNotificationManager.EXTRA_STAFF_ROW, -1)
+                onConsumeIncomingIntent()
+                when (navAction) {
+                    RosterNotificationManager.NAV_OPEN_ESS_WA -> {
+                        viewModel.openAdminEssFromNotification()
+                    }
+                    RosterNotificationManager.NAV_OPEN_MY_PROFILE -> {
+                        if (staffRow > 0) viewModel.openPinnedProfileFromNotification(staffRow)
+                    }
+                }
+            }
+        }
+    }
 
     LaunchedEffect(Unit) {
         viewModel.toastMessages.collect { evt ->
@@ -261,6 +344,7 @@ fun AgroRosterApp(
             onSelectColleagueDay = viewModel::inspectDay,
             onEditInAdmin = { row, dIdx ->
                 viewModel.jumpToAdminStaffDay(row, dIdx)
+                coroutineScope.launch { adminListState.scrollToItem(0) }
             },
             onDismiss = viewModel::dismissDayDetail
         )
@@ -270,6 +354,10 @@ fun AgroRosterApp(
     quickActionStaff?.let { staff ->
         StaffQuickActionsDialog(
             staff = staff,
+            isPinned = userPrefs.pinnedStaffRow == staff.row,
+            onTogglePinProfile = {
+                viewModel.toggleQuickPinProfile(staff.row)
+            },
             onFilterStaff = {
                 viewModel.selectStaffFilter(staff.row)
                 viewModel.dismissQuickActions()
@@ -284,8 +372,27 @@ fun AgroRosterApp(
             },
             onEditInAdmin = {
                 viewModel.jumpToAdminStaffDay(staff.row)
+                coroutineScope.launch { adminListState.scrollToItem(0) }
             },
             onDismiss = viewModel::dismissQuickActions
+        )
+    }
+
+    if (profileAlertsOpen) {
+        ProfileAndAlertsDialog(
+            snapshot = snapshot,
+            prefs = userPrefs,
+            currentFilters = filters,
+            onSelectPinnedStaff = viewModel::pinMyProfile,
+            onToggleRememberFilters = viewModel::setRememberDefaultFilters,
+            onSaveCurrentFiltersAsDefault = viewModel::saveCurrentFiltersAsDefault,
+            onResetDefaultFilters = viewModel::resetDefaultFilters,
+            onToggleNotifyEss = viewModel::setNotifyEssReminder,
+            onToggleNotifyShiftOt = viewModel::setNotifyShiftOt,
+            onSelectPreAlertMinutes = viewModel::setPreAlertMinutes,
+            onTestEssAlert = viewModel::sendTestEssAlert,
+            onTestPersonalAlert = viewModel::sendTestPersonalAlert,
+            onDismiss = viewModel::closeProfileAlertsDialog
         )
     }
 
@@ -379,6 +486,7 @@ fun AgroRosterApp(
 
     val navItems = listOf(
         Triple(AppTab.ROSTER, Icons.Filled.CalendarMonth, Icons.Outlined.CalendarMonth),
+        Triple(AppTab.TEAM_CALENDAR, Icons.Filled.Groups, Icons.Outlined.Groups),
         Triple(AppTab.ADMIN, Icons.Filled.AdminPanelSettings, Icons.Outlined.AdminPanelSettings)
     )
 
@@ -477,6 +585,7 @@ fun AgroRosterApp(
                                     filters = filters,
                                     clockTextFlow = viewModel.clockText,
                                     todayDecIndex = todayDecIndex,
+                                    userPrefs = userPrefs,
                                     onSearchChange = viewModel::updateSearchQuery,
                                     onSelectStaffFilter = viewModel::selectStaffFilter,
                                     onSelectGroupFilter = viewModel::selectGroupFilter,
@@ -494,7 +603,28 @@ fun AgroRosterApp(
                                         copyText(context, viewModel.buildOtTrackerWhatsAppText())
                                         viewModel.notifyMessage("Copied OT Tracker for WhatsApp!")
                                     },
+                                    onOpenProfileAlerts = viewModel::openProfileAlertsDialog,
+                                    onTogglePinnedProfileFilter = viewModel::togglePinnedProfileFilter,
                                     listState = rosterListState
+                                )
+                            }
+
+                            AppTab.TEAM_CALENDAR -> {
+                                TeamCalendarScreen(
+                                    snapshot = snapshot,
+                                    selectedDayIdx = teamCalendarDateIdx,
+                                    todayDecIndex = todayDecIndex,
+                                    pinnedStaffRow = userPrefs.pinnedStaffRow,
+                                    onSelectDay = viewModel::selectTeamCalendarDate,
+                                    onStepDay = viewModel::stepTeamCalendarDate,
+                                    onInspectDay = viewModel::inspectDay,
+                                    onOpenQuickActions = viewModel::openQuickActions,
+                                    onCopyDayDeployment = { dIdx ->
+                                        copyText(context, viewModel.buildDayDeploymentText(dIdx))
+                                        val dt = com.example.data.DefaultRosterData.DATES[dIdx]
+                                        viewModel.notifyMessage("Copied ${dt.dateLabel} Team Deployment!")
+                                    },
+                                    listState = teamCalendarListState
                                 )
                             }
 

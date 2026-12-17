@@ -13,12 +13,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +41,9 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
@@ -80,6 +86,7 @@ import com.example.data.RosterComment
 import com.example.data.RosterLogic
 import com.example.data.RosterSnapshot
 import com.example.data.StaffRow
+import com.example.data.UserPreferences
 import kotlinx.coroutines.launch
 import com.example.ui.RosterFilterState
 import com.example.ui.components.AgroCalendarDatePickerField
@@ -90,9 +97,13 @@ import com.example.ui.components.DayVisualHighlight
 import com.example.ui.components.DropdownOption
 import com.example.ui.components.KpiSummarySection
 import com.example.ui.components.QuickFilterChipsRow
+import com.example.ui.components.ShiftPill
 import com.example.ui.components.StaffCalendarCard
 import com.example.ui.components.StaffMonogramAvatar
 import com.example.ui.theme.AgroBlack
+import com.example.ui.theme.AgroGold
+import com.example.ui.theme.AgroGoldBorder
+import com.example.ui.theme.AgroGoldSoft
 import com.example.ui.theme.AgroGreen
 import com.example.ui.theme.AgroGreenBorder
 import com.example.ui.theme.AgroGreenSoft
@@ -106,6 +117,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 private val ALL_NONE_HIGHLIGHTS: List<DayVisualHighlight> = List(31) { DayVisualHighlight.NONE }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun RosterScreen(
     snapshot: RosterSnapshot,
@@ -113,6 +125,7 @@ fun RosterScreen(
     filters: RosterFilterState,
     clockTextFlow: StateFlow<String>,
     todayDecIndex: Int,
+    userPrefs: UserPreferences = UserPreferences(),
     onSearchChange: (String) -> Unit,
     onSelectStaffFilter: (Int?) -> Unit,
     onSelectGroupFilter: (String) -> Unit,
@@ -127,6 +140,8 @@ fun RosterScreen(
     onInspectDay: (StaffRow, Int) -> Unit,
     onOpenQuickActions: (StaffRow) -> Unit,
     onCopyOtTracker: () -> Unit = {},
+    onOpenProfileAlerts: () -> Unit = {},
+    onTogglePinnedProfileFilter: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier
 ) {
@@ -283,7 +298,57 @@ fun RosterScreen(
                                 )
                             }
 
-                            LiveClockHeroBadge(clockTextFlow = clockTextFlow)
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                LiveClockHeroBadge(clockTextFlow = clockTextFlow)
+
+                                val alertsActive = userPrefs.notifyEssReminder || userPrefs.notifyShiftOt
+                                val pinnedName = userPrefs.pinnedStaffRow?.let { r ->
+                                    snapshot.allStaff.find { it.row == r }?.cleanName?.substringBefore(" ")
+                                }
+                                Surface(
+                                    modifier = Modifier
+                                        .testTag("open_profile_alerts_button")
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onOpenProfileAlerts()
+                                        },
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = if (alertsActive || pinnedName != null) AgroGoldSoft else MaterialTheme.colorScheme.surfaceVariant,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (alertsActive || pinnedName != null) AgroGoldBorder else MaterialTheme.colorScheme.outline
+                                    )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = if (alertsActive) Icons.Default.NotificationsActive else Icons.Default.NotificationsNone,
+                                            contentDescription = "Profile and Notification Settings",
+                                            tint = if (alertsActive || pinnedName != null) AgroGold else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        Text(
+                                            text = when {
+                                                pinnedName != null && alertsActive -> "$pinnedName • Alerts On"
+                                                pinnedName != null -> "$pinnedName • Pin & Alerts"
+                                                alertsActive -> "Alerts On"
+                                                else -> "Pin & Alerts"
+                                            },
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (alertsActive || pinnedName != null) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -627,6 +692,112 @@ fun RosterScreen(
                 }
             }
 
+            // Pinned My Profile Bar
+            val pinnedStaff = userPrefs.pinnedStaffRow?.let { r ->
+                snapshot.allStaff.find { it.row == r }
+            }
+            if (pinnedStaff != null) {
+                item(key = "pinned_profile_bar", contentType = "pinned_bar") {
+                    val refDayIdx = activeDayIdx
+                    val refDt = DefaultRosterData.DATES[refDayIdx]
+                    val refShift = pinnedStaff.days.getOrElse(refDayIdx) { "" }
+                    val refOt = snapshot.otEntryFor(pinnedStaff.row, refDayIdx)
+                    val isFilteredToMe = filters.selectedStaffRow == pinnedStaff.row
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.2.dp, AgroGoldBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clickable { onInspectDay(pinnedStaff, refDayIdx) },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                StaffMonogramAvatar(staff = pinnedStaff, size = 34.dp)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.PushPin,
+                                            contentDescription = null,
+                                            tint = AgroGold,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Text(
+                                            text = "My Profile: ${pinnedStaff.cleanName}",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Text(
+                                            text = "${refDt.dateLabel.substringBefore("-")} Dec:",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        ShiftPill(
+                                            code = refShift,
+                                            hasOt = refOt != null,
+                                            modifier = Modifier.width(50.dp)
+                                        )
+                                        if (refOt != null) {
+                                            Text(
+                                                text = "OT ${refOt.timeRange}",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = OtTeal,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            Surface(
+                                modifier = Modifier
+                                    .heightIn(min = 38.dp)
+                                    .testTag("pinned_profile_filter_chip")
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onTogglePinnedProfileFilter()
+                                    },
+                                shape = RoundedCornerShape(8.dp),
+                                color = if (isFilteredToMe) MaterialTheme.colorScheme.primary else AgroGoldSoft,
+                                border = BorderStroke(1.dp, if (isFilteredToMe) MaterialTheme.colorScheme.primary else AgroGoldBorder)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (isFilteredToMe) "Show All" else "My Card",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = if (isFilteredToMe) Color.White else MaterialTheme.colorScheme.onTertiaryContainer
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Staff Cards or Empty State
             if (filteredStaff.isEmpty()) {
                 item(key = "empty_state", contentType = "empty") {
@@ -747,6 +918,7 @@ fun RosterScreen(
                                 onDayClick = onCardDayClick,
                                 onCardLongClick = onCardLongPress,
                                 todayDecIndex = todayDecIndex,
+                                isPinned = staff.row == userPrefs.pinnedStaffRow,
                                 modifier = Modifier.weight(1f)
                             )
                         }

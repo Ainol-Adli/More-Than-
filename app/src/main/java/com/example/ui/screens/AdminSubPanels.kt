@@ -18,18 +18,25 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -37,7 +44,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +57,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.example.data.AdminChangeLog
 import com.example.data.DefaultRosterData
 import com.example.data.FloorManagerRow
@@ -54,6 +66,7 @@ import com.example.data.UnplannedStaffGroup
 import com.example.ui.AdminUiState
 import com.example.ui.components.AgroCalendarDatePickerField
 import com.example.ui.components.AgroDropdownSelector
+import com.example.ui.components.CrmtdAccentBar
 import com.example.ui.components.DropdownOption
 import com.example.ui.components.ShiftPill
 import com.example.ui.theme.AgroBlack
@@ -431,8 +444,42 @@ fun AdminChangeLogPanel(
     onClearLog: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var showFullLogDialog by remember { mutableStateOf(false) }
+
     val filteredLogs = remember(logs, logFilter) {
         if (logFilter == "ALL") logs else logs.filter { it.type == logFilter }
+    }
+
+    val filterOptions = remember {
+        listOf(
+            DropdownOption("ALL", "All Changes"),
+            DropdownOption("SHIFT", "Shifts Only"),
+            DropdownOption("OT", "Overtime (OT)"),
+            DropdownOption("NOTE", "Notes"),
+            DropdownOption("FM", "Floor Mgr"),
+            DropdownOption("SWAP", "Swaps"),
+            DropdownOption("IMPORT", "Imports")
+        )
+    }
+    val selectedFilterLabel = remember(logFilter, filterOptions) {
+        filterOptions.find { it.value == logFilter }?.label ?: "All Changes"
+    }
+
+    if (showFullLogDialog) {
+        FullAdminLogDialog(
+            filteredLogs = filteredLogs,
+            logFilter = logFilter,
+            selectedFilterLabel = selectedFilterLabel,
+            filterOptions = filterOptions,
+            onFilterChange = onFilterChange,
+            onCopyLog = onCopyLog,
+            onSaveLog = onSaveLog,
+            onClearLog = {
+                showFullLogDialog = false
+                onClearLog()
+            },
+            onDismiss = { showFullLogDialog = false }
+        )
     }
 
     Surface(
@@ -474,18 +521,8 @@ fun AdminChangeLogPanel(
 
                 AgroDropdownSelector(
                     label = "",
-                    selectedText = when (logFilter) {
-                        "SHIFT" -> "Shifts Only"
-                        "OT" -> "Overtime (OT)"
-                        "IMPORT" -> "Imports"
-                        else -> "All Changes"
-                    },
-                    options = listOf(
-                        DropdownOption("ALL", "All Changes"),
-                        DropdownOption("SHIFT", "Shifts Only"),
-                        DropdownOption("OT", "Overtime (OT)"),
-                        DropdownOption("IMPORT", "Imports")
-                    ),
+                    selectedText = selectedFilterLabel,
+                    options = filterOptions,
                     onSelect = onFilterChange,
                     testTag = "admin_log_filter_dropdown",
                     modifier = Modifier.width(142.dp)
@@ -534,10 +571,24 @@ fun AdminChangeLogPanel(
                 }
             }
 
+            if (filteredLogs.isNotEmpty()) {
+                OutlinedButton(
+                    onClick = { showFullLogDialog = true },
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("admin_expand_log_button")
+                ) {
+                    Icon(Icons.Default.OpenInFull, contentDescription = null, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Open Full Log Viewer (${filteredLogs.size} entries)", maxLines = 1)
+                }
+            }
+
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 260.dp),
+                    .heightIn(max = 320.dp),
                 shape = RoundedCornerShape(8.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
@@ -546,6 +597,9 @@ fun AdminChangeLogPanel(
                     val emptyQualifier = when (logFilter) {
                         "SHIFT" -> "shift "
                         "OT" -> "OT "
+                        "NOTE" -> "note "
+                        "FM" -> "Floor Manager "
+                        "SWAP" -> "swap "
                         "IMPORT" -> "import "
                         else -> ""
                     }
@@ -556,75 +610,235 @@ fun AdminChangeLogPanel(
                         modifier = Modifier.padding(16.dp)
                     )
                 } else {
-                    Column {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .testTag("admin_log_scroll_container")
+                    ) {
                         filteredLogs.take(50).forEachIndexed { idx, entry ->
                             if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-                            Column(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    val (typeBg, typeFg, typeBrd) = when (entry.type) {
-                                        "SHIFT" -> Triple(AgroRedSoft, AgroRedDark, AgroRedBorder)
-                                        "OT" -> Triple(OtTealSoft, OtTealText, OtTealBorder)
-                                        "NOTE" -> Triple(AgroGoldSoft, MaterialTheme.colorScheme.onTertiaryContainer, AgroGoldBorder)
-                                        "FM" -> Triple(AgroGreenSoft, MaterialTheme.colorScheme.onSecondaryContainer, AgroGreenBorder)
-                                        else -> Triple(AgroBlueSoft, Color(0xFFD6EBFF), AgroBlueBorder)
-                                    }
-                                    Surface(
-                                        shape = RoundedCornerShape(4.dp),
-                                        color = typeBg,
-                                        border = BorderStroke(1.dp, typeBrd)
-                                    ) {
-                                        Text(
-                                            text = if (entry.type == "FM") "FLOOR MGR" else entry.type,
-                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
-                                            color = typeFg,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                        )
-                                    }
-                                    if (entry.staff.isNotEmpty()) {
-                                        Text(
-                                            text = entry.staff,
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                    if (entry.date.isNotEmpty()) {
-                                        Text(
-                                            text = entry.date,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-
-                                if (entry.type == "SHIFT") {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        ShiftPill(code = entry.from, modifier = Modifier.width(56.dp))
-                                        Text("→", style = MaterialTheme.typography.labelLarge)
-                                        ShiftPill(code = entry.to, modifier = Modifier.width(56.dp))
-                                    }
-                                } else {
-                                    Text(
-                                        text = entry.detail,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                Text(
-                                    text = entry.timeText,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                            AdminChangeLogEntryItem(entry = entry)
                         }
+                        if (filteredLogs.size > 50) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                            Text(
+                                text = "Showing latest 50 of ${filteredLogs.size}. Tap \"Open Full Log Viewer\" above to view all.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { showFullLogDialog = true }
+                                    .padding(12.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdminChangeLogEntryItem(entry: AdminChangeLog) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            val (typeBg, typeFg, typeBrd) = when (entry.type) {
+                "SHIFT" -> Triple(AgroRedSoft, AgroRedDark, AgroRedBorder)
+                "OT" -> Triple(OtTealSoft, OtTealText, OtTealBorder)
+                "NOTE" -> Triple(AgroGoldSoft, MaterialTheme.colorScheme.onTertiaryContainer, AgroGoldBorder)
+                "FM" -> Triple(AgroGreenSoft, MaterialTheme.colorScheme.onSecondaryContainer, AgroGreenBorder)
+                else -> Triple(AgroBlueSoft, Color(0xFFD6EBFF), AgroBlueBorder)
+            }
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = typeBg,
+                border = BorderStroke(1.dp, typeBrd)
+            ) {
+                Text(
+                    text = if (entry.type == "FM") "FLOOR MGR" else entry.type,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                    color = typeFg,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
+            if (entry.staff.isNotEmpty()) {
+                Text(
+                    text = entry.staff,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            if (entry.date.isNotEmpty()) {
+                Text(
+                    text = entry.date,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        if (entry.type == "SHIFT") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                ShiftPill(code = entry.from, modifier = Modifier.width(56.dp))
+                Text("→", style = MaterialTheme.typography.labelLarge)
+                ShiftPill(code = entry.to, modifier = Modifier.width(56.dp))
+            }
+        } else {
+            Text(
+                text = entry.detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Text(
+            text = entry.timeText,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun FullAdminLogDialog(
+    filteredLogs: List<AdminChangeLog>,
+    logFilter: String,
+    selectedFilterLabel: String,
+    filterOptions: List<DropdownOption<String>>,
+    onFilterChange: (String) -> Unit,
+    onCopyLog: () -> Unit,
+    onSaveLog: () -> Unit,
+    onClearLog: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 20.dp)
+                .widthIn(max = 680.dp)
+                .heightIn(max = 760.dp),
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                CrmtdAccentBar(height = 4.dp)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Shift Change Log (${filteredLogs.size})",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Drag smoothly to review all recorded actions",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.testTag("close_full_log_dialog_button")
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = "Close Full Log Viewer")
+                    }
+                }
+
+                Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    AgroDropdownSelector(
+                        label = "Filter Log Type",
+                        selectedText = selectedFilterLabel,
+                        options = filterOptions,
+                        onSelect = onFilterChange,
+                        testTag = "full_log_filter_dropdown"
+                    )
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+
+                if (filteredLogs.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "No ${if (logFilter == "ALL") "" else "$logFilter "}changes recorded yet.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .testTag("full_log_lazy_column"),
+                        contentPadding = PaddingValues(vertical = 4.dp)
+                    ) {
+                        itemsIndexed(filteredLogs) { idx, entry ->
+                            if (idx > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                            AdminChangeLogEntryItem(entry = entry)
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = onCopyLog,
+                        colors = ButtonDefaults.buttonColors(containerColor = AgroGreen),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Copy", maxLines = 1)
+                    }
+                    Button(
+                        onClick = onSaveLog,
+                        colors = ButtonDefaults.buttonColors(containerColor = AgroBlack),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Save .txt", maxLines = 1)
+                    }
+                    Button(
+                        onClick = onClearLog,
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB43237)),
+                        modifier = Modifier.weight(0.9f)
+                    ) {
+                        Icon(Icons.Default.DeleteSweep, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Clear", maxLines = 1)
                     }
                 }
             }

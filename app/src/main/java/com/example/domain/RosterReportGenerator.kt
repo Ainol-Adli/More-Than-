@@ -332,4 +332,70 @@ object RosterReportGenerator {
         }
         return sb.toString().trimEnd()
     }
+
+    fun buildDayDeploymentWhatsAppText(snapshot: RosterSnapshot, dayIndex: Int): String {
+        val dIdx = dayIndex.coerceIn(0, DefaultRosterData.DATES.lastIndex)
+        val dt = DefaultRosterData.DATES[dIdx]
+        val sb = StringBuilder()
+        sb.append("*AGROBANK CONTACT CENTRE — DAILY DEPLOYMENT*\n")
+        sb.append("Date: *${dt.dateLabel}-2026 (${dt.dayOfWeek})*")
+        if (dt.event.isNotEmpty()) sb.append(" • _${dt.event}_")
+        sb.append("\n")
+
+        val fms = snapshot.floorManagerRows.mapNotNull { fm ->
+            val person = fm.days.getOrElse(dIdx) { "" }.trim()
+            if (person.isNotEmpty()) "${fm.label.replace("Floor Manager ", "")}: *$person*" else null
+        }
+        if (fms.isNotEmpty()) {
+            sb.append("Floor Mgr: ${fms.joinToString(" | ")}\n")
+        }
+
+        val workingAll = snapshot.allStaff.filter {
+            RosterLogic.isOnDutyShift(it.days.getOrElse(dIdx) { "" })
+        }
+        val workingTls = workingAll.filter { it.group == "TL" }
+        val workingAgents = workingAll.filter { it.group != "TL" }
+
+        sb.append("Working Today: *${workingAll.size}* (${workingAgents.size} Agents/CCS + ${workingTls.size} TL)\n")
+
+        if (workingTls.isNotEmpty()) {
+            sb.append("\n*TEAM LEADER (TL):*\n")
+            workingTls.forEach { tl ->
+                val sh = tl.days.getOrElse(dIdx) { "" }.trim()
+                val ot = snapshot.otEntryFor(tl.row, dIdx)
+                val otPart = if (ot != null) " [OT: ${ot.timeRange}]" else ""
+                sb.append("• ${tl.cleanName} — $sh$otPart\n")
+            }
+        }
+
+        val shiftGroups = RosterLogic.sortShiftKeys(
+            workingAgents.map { it.days.getOrElse(dIdx) { "" }.trim() }.toSet()
+        )
+        shiftGroups.forEach { sh ->
+            val members = workingAgents.filter { it.days.getOrElse(dIdx) { "" }.trim() == sh }
+            sb.append("\n*$sh (${members.size}):*\n")
+            members.forEach { st ->
+                val ot = snapshot.otEntryFor(st.row, dIdx)
+                val otPart = if (ot != null) " [OT: ${ot.timeRange}]" else ""
+                sb.append("• ${st.cleanName} (${st.group})$otPart\n")
+            }
+        }
+
+        val awayAll = snapshot.allStaff.filter {
+            !RosterLogic.isOnDutyShift(it.days.getOrElse(dIdx) { "" })
+        }
+        val onLeave = awayAll.filter { RosterLogic.isLeaveCode(it.days.getOrElse(dIdx) { "" }) }
+        val offPh = awayAll.filterNot { RosterLogic.isLeaveCode(it.days.getOrElse(dIdx) { "" }) }
+
+        if (onLeave.isNotEmpty()) {
+            val list = onLeave.joinToString(", ") { "${it.cleanName} (${it.days.getOrElse(dIdx) { "" }.trim()})" }
+            sb.append("\n*On Leave (${onLeave.size}):* $list\n")
+        }
+        if (offPh.isNotEmpty()) {
+            val list = offPh.joinToString(", ") { "${it.cleanName} (${it.days.getOrElse(dIdx) { "" }.trim()})" }
+            sb.append("*OFF / PH (${offPh.size}):* $list\n")
+        }
+
+        return sb.toString().trimEnd()
+    }
 }

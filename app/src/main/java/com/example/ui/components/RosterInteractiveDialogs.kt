@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PersonSearch
+import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.SupervisorAccount
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -72,6 +73,7 @@ import com.example.data.RosterSnapshot
 import com.example.data.StaffRow
 import com.example.ui.DayDetailInfo
 import com.example.ui.theme.AgroBlack
+import com.example.ui.theme.AgroGold
 import com.example.ui.theme.AgroGoldBorder
 import com.example.ui.theme.AgroGoldSoft
 import com.example.ui.theme.AgroGreen
@@ -547,6 +549,8 @@ private fun ColleagueChipsGroup(
 @Composable
 fun StaffQuickActionsDialog(
     staff: StaffRow,
+    isPinned: Boolean = false,
+    onTogglePinProfile: () -> Unit = {},
     onFilterStaff: () -> Unit,
     onCopySchedule: () -> Unit,
     onExportCard: () -> Unit,
@@ -604,6 +608,13 @@ fun StaffQuickActionsDialog(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    QuickActionRow(
+                        icon = Icons.Default.PushPin,
+                        label = if (isPinned) "Unpin as My Profile" else "Pin ${staff.cleanName} as My Profile",
+                        tint = AgroGold,
+                        testTag = "quick_action_pin_profile",
+                        onClick = onTogglePinProfile
+                    )
                     QuickActionRow(
                         icon = Icons.Default.PersonSearch,
                         label = "Filter Roster to ${staff.cleanName}",
