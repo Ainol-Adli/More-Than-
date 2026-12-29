@@ -178,6 +178,46 @@ object DefaultRosterData {
     // Starts empty for January 2027 (ready for Jan 2027 OT Tracker import & Admin entries)
     val DEFAULT_OT_ENTRIES: Map<String, OtEntry> = emptyMap()
 
+    // Verified Staff ID & Official Full Name directory (keyed by StaffRow.row)
+    val STAFF_DIRECTORY: Map<Int, Pair<String, String>> = mapOf(
+        // BANGI (8)
+        7 to ("A7936" to "MOHAMAD MUZAFFAR BIN MALEK"),
+        6 to ("A6917" to "NOR SHUHADA BINTI MOHAMMAD ABDUL RASID"),
+        13 to ("A8422" to "AHMAD MUJAHID BIN MOHD MASHKURI"),
+        10 to ("A6973" to "IQMAL SHAFIQ BIN JAAFAR"),
+        9 to ("A6980" to "NURUL ASHIKHIN KHATU BINTI ABDUL RAZAK"),
+        25 to ("A8379" to "MUHAMMAD AMIR SYAHMI BIN MOHD SUKERI"),
+        8 to ("A4621" to "SHAZANA ATIQAH BINTI ABDUL AZIZ"),
+        28 to ("A8697" to "FATIN NADWA BINTI MOHAMMED"),
+        // BANGI BIZ (2)
+        11 to ("A8295" to "NUR DALILAH BINTI MOHD ZAMRI"),
+        12 to ("A5574" to "ZAID BIN AB HADI"),
+        // HQ (11)
+        18 to ("A8245" to "MOHAMMAD AL ASRAFF BIN ANNIE"),
+        21 to ("A8313" to "MUHAMMAD FAIZ BIN MOHD ARIFFIN"),
+        26 to ("A8394" to "AUNI RASYIDAH BINTI AMIZA"),
+        19 to ("A8291" to "SAPIRA BINTI JAWIL"),
+        17 to ("A7829" to "MUHAMAD ADIB BIN YAZID"),
+        24 to ("A8380" to "SHARIFAH NADIA BINTI SAYID BAB"),
+        29 to ("A8720" to "NIK NUR BATRISYIA BINTI NIK MOHD IZANI"),
+        20 to ("A4411" to "AMIR NURDIN BIN AHMAD BHARI"),
+        22 to ("A8350" to "NURUL AZIELLA BINTI JOS @ JOSINI"),
+        15 to ("A7605" to "UMMU WAHIDA BINTI AHMAD FUZAL"),
+        23 to ("A8381" to "MUHAMAD ADAM BIN MUZNI"),
+        // HQ BIZ (2)
+        16 to ("A7658" to "YUSRINA NATASYA ATIQA BINTI YUSRI AZMAN"),
+        27 to ("A8418" to "ALIF ZIKRY BIN ZABIDI"),
+        // CCS (4)
+        41 to ("A7052" to "MOHAMAD ALIF BIN MOHAMED KHANDI"),
+        42 to ("A6867" to "MOHAMAD SYAMIL BIN JUMARI"),
+        43 to ("A7425" to "AMIRUL ASYRAF BIN MOHAMMAD FADZIL"),
+        44 to ("A7659" to "AZWAN IZANI BIN SHAFIE"),
+        // TL (3)
+        52 to ("A6424" to "MUHAMMAD HAZIM BIN MOHD ASRI"),
+        53 to ("A7154" to "ZAIDATUL AFIQAH BT ZULKARNAIN"),
+        54 to ("A4627" to "MOHD AINOL ADLI BIN ABDUL RAHMAN")
+    )
+
     fun defaultSnapshot(): RosterSnapshot = RosterSnapshot(
         updatedAt = 0L,
         comments = DEFAULT_COMMENTS,

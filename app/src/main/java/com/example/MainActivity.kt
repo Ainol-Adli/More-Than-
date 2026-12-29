@@ -93,6 +93,18 @@ import com.example.ui.screens.TeamCalendarScreen
 import com.example.ui.theme.AgroRedDark
 import com.example.ui.theme.AgroRedSoft
 import com.example.ui.theme.AgroRosterTheme
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.key
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.data.CloudRosterRepository
+import com.example.ui.auth.AuthScreen
+import com.example.ui.auth.signOutWithCredentialClear
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -117,14 +129,54 @@ class MainActivity : ComponentActivity() {
         setContent {
             AgroRosterTheme {
                 var showLauncherIntro by rememberSaveable { mutableStateOf(true) }
+                var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+                DisposableEffect(Unit) {
+                    val listener = FirebaseAuth.AuthStateListener { auth ->
+                        currentUser = auth.currentUser
+                    }
+                    Firebase.auth.addAuthStateListener(listener)
+                    onDispose { Firebase.auth.removeAuthStateListener(listener) }
+                }
                 Box(modifier = Modifier.fillMaxSize()) {
-                    AgroRosterApp(
-                        incomingIntent = pendingExternalIntent,
-                        onConsumeIncomingIntent = {
-                            pendingExternalIntent = null
-                            setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                    val activeUser = currentUser
+                    if (activeUser == null) {
+                        AuthScreen(
+                            onAuthSuccess = {
+                                currentUser = Firebase.auth.currentUser
+                            }
+                        )
+                    } else {
+                        val uid = activeUser.uid
+                        key(uid) {
+                            val rosterVm: RosterViewModel = viewModel(
+                                key = uid,
+                                factory = viewModelFactory {
+                                    initializer {
+                                        val app = checkNotNull(this[APPLICATION_KEY]) {
+                                            "APPLICATION_KEY missing from CreationExtras"
+                                        }
+                                        val databaseId = app.getString(R.string.firestore_database_id)
+                                        val db = FirebaseFirestore.getInstance(databaseId)
+                                        RosterViewModel(
+                                            app = app,
+                                            cloudRepo = CloudRosterRepository(db),
+                                            currentUserId = uid,
+                                            userEmail = activeUser.email,
+                                            isEmailVerified = activeUser.isEmailVerified
+                                        )
+                                    }
+                                }
+                            )
+                            AgroRosterApp(
+                                incomingIntent = pendingExternalIntent,
+                                onConsumeIncomingIntent = {
+                                    pendingExternalIntent = null
+                                    setIntent(Intent(this@MainActivity, MainActivity::class.java))
+                                },
+                                viewModel = rosterVm
+                            )
                         }
-                    )
+                    }
                     AnimatedVisibility(
                         visible = showLauncherIntro,
                         exit = fadeOut(animationSpec = tween(durationMillis = 400))
@@ -173,7 +225,7 @@ class MainActivity : ComponentActivity() {
 fun AgroRosterApp(
     incomingIntent: Intent? = null,
     onConsumeIncomingIntent: () -> Unit = {},
-    viewModel: RosterViewModel = viewModel()
+    viewModel: RosterViewModel
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -193,6 +245,7 @@ fun AgroRosterApp(
     val isParsingTxt by viewModel.isParsingTxt.collectAsStateWithLifecycle()
     val profileAlertsOpen by viewModel.profileAlertsDialogOpen.collectAsStateWithLifecycle()
     val teamCalendarDateIdx by viewModel.teamCalendarDateIdx.collectAsStateWithLifecycle()
+    val cloudSyncState by viewModel.cloudSyncState.collectAsStateWithLifecycle()
 
     val coroutineScope = rememberCoroutineScope()
     val todayDecIndex = remember { viewModel.detectDec2026Index() }
@@ -393,6 +446,11 @@ fun AgroRosterApp(
             onSelectPreAlertMinutes = viewModel::setPreAlertMinutes,
             onTestEssAlert = viewModel::sendTestEssAlert,
             onTestPersonalAlert = viewModel::sendTestPersonalAlert,
+            cloudSyncState = cloudSyncState,
+            onSignOut = {
+                viewModel.closeProfileAlertsDialog()
+                signOutWithCredentialClear(context, coroutineScope)
+            },
             onDismiss = viewModel::closeProfileAlertsDialog
         )
     }

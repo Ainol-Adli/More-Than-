@@ -21,7 +21,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.filled.RestartAlt
@@ -57,6 +59,7 @@ import com.example.data.RosterLogic
 import com.example.data.RosterSnapshot
 import com.example.data.UserPreferences
 import com.example.notifications.RosterNotificationManager
+import com.example.ui.CloudSyncUiState
 import com.example.ui.RosterFilterState
 import com.example.ui.theme.AgroBlack
 import com.example.ui.theme.AgroGold
@@ -86,6 +89,8 @@ fun ProfileAndAlertsDialog(
     onSelectPreAlertMinutes: (Int) -> Unit,
     onTestEssAlert: () -> Unit,
     onTestPersonalAlert: () -> Unit,
+    cloudSyncState: CloudSyncUiState = CloudSyncUiState(),
+    onSignOut: () -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -122,7 +127,8 @@ fun ProfileAndAlertsDialog(
             snapshot.staffSections.forEach { (sectionLabel, items) ->
                 add(DropdownOption<Int?>(null, sectionLabel, isHeader = true))
                 items.forEach { item ->
-                    add(DropdownOption<Int?>(item.row, "${item.cleanName} (${item.group})"))
+                    val idPart = item.staffId.takeIf { it.isNotEmpty() }?.let { "$it • " }.orEmpty()
+                    add(DropdownOption<Int?>(item.row, "$idPart${item.cleanName} (${item.group})"))
                 }
             }
         }
@@ -132,8 +138,10 @@ fun ProfileAndAlertsDialog(
         prefs.pinnedStaffRow?.let { row -> snapshot.allStaff.find { it.row == row } }
     }
 
-    val selectedStaffLabel = pinnedStaff?.let { "${it.cleanName} (${it.group})" }
-        ?: "Not Pinned (Team Overview)"
+    val selectedStaffLabel = pinnedStaff?.let {
+        val idPart = it.staffId.takeIf { id -> id.isNotEmpty() }?.let { id -> "$id • " }.orEmpty()
+        "$idPart${it.cleanName} (${it.group})"
+    } ?: "Not Pinned (Team Overview)"
 
     val personalPreview = remember(snapshot, prefs.pinnedStaffRow, prefs.preAlertMinutes) {
         RosterNotificationManager.formatPersonalAlertPreview(
@@ -206,6 +214,86 @@ fun ProfileAndAlertsDialog(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    // Section 0: Google Account & Live Cloud Sync
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CloudSync,
+                                        contentDescription = null,
+                                        tint = if (cloudSyncState.isError) AgroRed else AgroGreen,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Column {
+                                        Text(
+                                            text = cloudSyncState.userEmail.ifBlank { "Google Account" },
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = cloudSyncState.statusText,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = if (cloudSyncState.isError) AgroRed else MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(999.dp),
+                                    color = if (cloudSyncState.isAdmin) AgroGreenSoft else AgroGoldSoft,
+                                    border = BorderStroke(1.dp, if (cloudSyncState.isAdmin) AgroGreenBorder else AgroGoldBorder)
+                                ) {
+                                    Text(
+                                        text = if (cloudSyncState.isAdmin) "ADMIN" else "VIEWER",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                            if (cloudSyncState.lastUpdatedBy.isNotBlank()) {
+                                Text(
+                                    text = "Last cloud edit by: ${cloudSyncState.lastUpdatedBy}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = onSignOut,
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("sign_out_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.Logout,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text("Sign Out")
+                            }
+                        }
+                    }
+
                     // Section 1: Pin My Profile
                     Surface(
                         shape = RoundedCornerShape(10.dp),
@@ -246,8 +334,9 @@ fun ProfileAndAlertsDialog(
                                     color = AgroGoldSoft,
                                     border = BorderStroke(1.dp, AgroGoldBorder)
                                 ) {
+                                    val idLabel = pinnedStaff.staffId.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()
                                     Text(
-                                        text = "Pinned: ${pinnedStaff.cleanName} • Work ${pinnedStaff.workDays}d • Off ${pinnedStaff.offDays}d • Leave ${pinnedStaff.leaveDays}d • OT ${RosterLogic.formatOtHours(otHrs)}",
+                                        text = "Pinned: ${pinnedStaff.cleanName}$idLabel • Work ${pinnedStaff.workDays}d • Off ${pinnedStaff.offDays}d • Leave ${pinnedStaff.leaveDays}d • OT ${RosterLogic.formatOtHours(otHrs)}",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.onTertiaryContainer,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)

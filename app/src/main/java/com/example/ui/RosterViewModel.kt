@@ -2,9 +2,11 @@ package com.example.ui
 
 import android.app.Application
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.AdminChangeLog
+import com.example.data.CloudRosterRepository
+import com.example.data.CloudRosterState
 import com.example.data.DefaultRosterData
 import com.example.data.OtEntry
 import com.example.data.RosterComment
@@ -26,9 +28,9 @@ import com.example.domain.RosterReportGenerator
 import com.example.domain.WhatsAppImportPreview
 import com.example.domain.WhatsAppTxtImporter
 import com.example.notifications.RosterNotificationManager
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,11 +38,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -113,11 +118,40 @@ data class ToastMessageEvent(
     val canUndo: Boolean = false
 )
 
-class RosterViewModel(application: Application) : AndroidViewModel(application) {
+@Immutable
+data class CloudSyncUiState(
+    val userEmail: String = "",
+    val isAdmin: Boolean = false,
+    val statusText: String = "Connecting to cloud...",
+    val lastUpdatedBy: String = "",
+    val isError: Boolean = false
+)
 
-    private val repository = RosterRepository(RosterDatabase.getInstance(application).rosterDao())
-    private val prefsRepository = UserPreferencesRepository(application)
+class RosterViewModel(
+    private val app: Application,
+    private val cloudRepo: CloudRosterRepository,
+    private val currentUserId: String,
+    private val userEmail: String?,
+    private val isEmailVerified: Boolean
+) : ViewModel() {
+
+    private val repository = RosterRepository(RosterDatabase.getInstance(app).rosterDao())
+    private val prefsRepository = UserPreferencesRepository(app)
     private val clockFormatter = SimpleDateFormat("EEE, dd MMM yyyy • hh:mm:ss a", Locale.US)
+
+    private val _cloudSyncState = MutableStateFlow(
+        CloudSyncUiState(
+            userEmail = userEmail.orEmpty(),
+            isAdmin = false,
+            statusText = "Connecting to cloud..."
+        )
+    )
+    val cloudSyncState: StateFlow<CloudSyncUiState> = _cloudSyncState.asStateFlow()
+
+    @Volatile
+    private var latestCloudMeta: CloudRosterState? = null
+    @Volatile
+    private var seededInitialCloud = false
 
     val snapshot: StateFlow<RosterSnapshot> = repository.snapshotFlow.stateIn(
         scope = viewModelScope,
@@ -241,8 +275,159 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             combine(snapshot, userPrefs) { snap, prefs -> snap to prefs }
                 .collect { (snap, prefs) ->
-                    RosterNotificationManager.syncSchedules(getApplication(), snap, prefs)
+                    RosterNotificationManager.syncSchedules(app, snap, prefs)
                 }
+        }
+        startCloudSync()
+    }
+
+    private fun startCloudSync() {
+        if (currentUserId.isBlank()) return
+        val editorLabel = userEmail?.takeIf { it.isNotBlank() } ?: currentUserId.take(12)
+
+        viewModelScope.launch {
+            val adminStatus = cloudRepo.checkIsAdmin(currentUserId, userEmail, isEmailVerified)
+            _cloudSyncState.update {
+                it.copy(
+                    isAdmin = adminStatus,
+                    statusText = if (it.isError) it.statusText else if (adminStatus) "Live Cloud Sync (Admin)" else "Live Cloud Sync (Read-Only)"
+                )
+            }
+            val meta = latestCloudMeta
+            if (adminStatus && meta != null && !meta.exists && !seededInitialCloud) {
+                seededInitialCloud = true
+                val seedSnap = repository.snapshotFlow.first()
+                cloudRepo.saveRoster(seedSnap, editorLabel, meta).onFailure { err ->
+                    _cloudSyncState.update {
+                        it.copy(isError = true, statusText = err.localizedMessage ?: "Cloud seed failed")
+                    }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            cloudRepo.observeRoster(currentUserId)
+                .catch { error ->
+                    val firestoreError = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (firestoreError == null && error is CancellationException) throw error
+                    val rootError = firestoreError ?: error
+                    _cloudSyncState.update {
+                        it.copy(
+                            isError = true,
+                            statusText = rootError.message ?: "Offline • Using cached roster"
+                        )
+                    }
+                }
+                .collect { state ->
+                    latestCloudMeta = state
+                    if (state.exists && state.snapshot != null) {
+                        repository.saveSnapshot(state.snapshot)
+                        _cloudSyncState.update { cur ->
+                            cur.copy(
+                                isError = false,
+                                lastUpdatedBy = state.updatedBy,
+                                statusText = if (cur.isAdmin) "Live Cloud Sync (Admin)" else "Live Cloud Sync (Read-Only)"
+                            )
+                        }
+                    } else if (_cloudSyncState.value.isAdmin && !seededInitialCloud) {
+                        seededInitialCloud = true
+                        val seedSnap = repository.snapshotFlow.first()
+                        cloudRepo.saveRoster(seedSnap, editorLabel, state).onFailure { err ->
+                            _cloudSyncState.update {
+                                it.copy(isError = true, statusText = err.localizedMessage ?: "Cloud seed failed")
+                            }
+                        }
+                    } else {
+                        _cloudSyncState.update { cur ->
+                            cur.copy(
+                                isError = false,
+                                statusText = if (cur.isAdmin) "Ready to publish roster" else "Waiting for admin to publish"
+                            )
+                        }
+                    }
+                }
+        }
+
+        viewModelScope.launch {
+            cloudRepo.observeUserPreferences(currentUserId)
+                .catch { error ->
+                    val firestoreError = generateSequence(error) { it.cause }
+                        .filterIsInstance<FirebaseFirestoreException>()
+                        .firstOrNull()
+                    if (firestoreError == null && error is CancellationException) throw error
+                }
+                .collect { remote ->
+                    if (remote != null) {
+                        val row = remote.pinnedStaffRow?.toInt()?.takeIf { it in 1..500 }
+                        prefsRepository.setPinnedStaffRow(row)
+                        prefsRepository.setRememberDefaultFilters(remote.rememberDefaultFilters)
+                        prefsRepository.saveDefaultFilters(
+                            groupFilter = remote.defaultGroupFilter,
+                            shiftFilter = remote.defaultShiftFilter,
+                            compactDaily = remote.defaultCompactDaily
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun persistSnapshot(nextSnap: RosterSnapshot) {
+        viewModelScope.launch {
+            repository.saveSnapshot(nextSnap)
+            if (_cloudSyncState.value.isAdmin) {
+                val editorLabel = userEmail?.takeIf { it.isNotBlank() } ?: currentUserId.take(12)
+                cloudRepo.saveRoster(nextSnap, editorLabel, latestCloudMeta)
+                    .onSuccess {
+                        _cloudSyncState.update {
+                            it.copy(
+                                isError = false,
+                                lastUpdatedBy = editorLabel,
+                                statusText = "Synced to cloud just now"
+                            )
+                        }
+                    }
+                    .onFailure { err ->
+                        _cloudSyncState.update {
+                            it.copy(
+                                isError = true,
+                                statusText = err.localizedMessage ?: "Cloud sync failed"
+                            )
+                        }
+                        emitToast("Saved locally; cloud sync failed.")
+                    }
+            } else {
+                emitToast("Saved on this device only (admin Google account needed for cloud sync).")
+            }
+        }
+    }
+
+    private fun persistResetToDefault() {
+        viewModelScope.launch {
+            repository.resetToDefault()
+            if (_cloudSyncState.value.isAdmin) {
+                val editorLabel = userEmail?.takeIf { it.isNotBlank() } ?: currentUserId.take(12)
+                val baseSnap = DefaultRosterData.defaultSnapshot()
+                cloudRepo.saveRoster(baseSnap, editorLabel, latestCloudMeta)
+                    .onSuccess {
+                        _cloudSyncState.update {
+                            it.copy(isError = false, lastUpdatedBy = editorLabel, statusText = "Reset synced to cloud")
+                        }
+                    }
+                    .onFailure { err ->
+                        _cloudSyncState.update {
+                            it.copy(isError = true, statusText = err.localizedMessage ?: "Cloud reset failed")
+                        }
+                    }
+            }
+        }
+    }
+
+    private fun syncPrefsToCloud() {
+        viewModelScope.launch {
+            val latest = prefsRepository.preferencesFlow.first()
+            cloudRepo.saveUserPreferences(latest)
         }
     }
 
@@ -350,11 +535,13 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
         val snap = snapshot.value
         val totalOt = snap.totalOtHoursForStaff(staff.row)
         val otSummary = if (totalOt > 0.0) " | OT: ${RosterLogic.formatOtHours(totalOt)}" else ""
-        val lines = mutableListOf(
-            "${staff.reportName} [${staff.group}] — ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Schedule",
-            "Work: ${staff.workDays}d | Off: ${staff.offDays}d | Leave: ${staff.leaveDays}d$otSummary",
-            "----------------------------------------"
-        )
+        val idSuffix = staff.staffId.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()
+        val lines = mutableListOf<String>().apply {
+            add("${staff.reportName}$idSuffix [${staff.group}] — ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Schedule")
+            if (staff.fullName.isNotEmpty()) add("Full Name: ${staff.fullName}")
+            add("Work: ${staff.workDays}d | Off: ${staff.offDays}d | Leave: ${staff.leaveDays}d$otSummary")
+            add("----------------------------------------")
+        }
         DefaultRosterData.DATES.forEachIndexed { idx, dt ->
             val sh = staff.days.getOrElse(idx) { "" }.trim()
             val ot = snap.otEntryFor(staff.row, idx)
@@ -623,9 +810,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             ccsTlRows = newCcs,
             changeLogs = (listOf(log) + snap.changeLogs).take(500)
         )
-        viewModelScope.launch {
-            repository.saveSnapshot(nextSnap)
-        }
+        persistSnapshot(nextSnap)
         emitToast("${staff.cleanName} (${dt.dateLabel}): $oldShift → $newShift", canUndo = true)
     }
 
@@ -701,21 +886,17 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             ccsTlRows = newCcs,
             changeLogs = (listOf(log) + snap.changeLogs).take(500)
         )
-        viewModelScope.launch {
-            repository.saveSnapshot(nextSnap)
-        }
+        persistSnapshot(nextSnap)
         emitToast("Swapped ${staffA.cleanName} ($shiftA) ↔ ${staffB.cleanName} ($shiftB)", canUndo = true)
     }
 
     fun undoLastChange() {
         val prev = lastUndoSnapshot ?: return
         lastUndoSnapshot = null
-        viewModelScope.launch {
-            if (prev.updatedAt == 0L && prev.changeLogs.isEmpty() && prev == DefaultRosterData.defaultSnapshot()) {
-                repository.resetToDefault()
-            } else {
-                repository.saveSnapshot(prev)
-            }
+        if (prev.updatedAt == 0L && prev.changeLogs.isEmpty() && prev == DefaultRosterData.defaultSnapshot()) {
+            persistResetToDefault()
+        } else {
+            persistSnapshot(prev)
         }
         emitToast("Reverted last change.")
     }
@@ -752,9 +933,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             comments = updatedComments,
             changeLogs = (listOf(log) + snap.changeLogs).take(500)
         )
-        viewModelScope.launch {
-            repository.saveSnapshot(nextSnap)
-        }
+        persistSnapshot(nextSnap)
         emitToast(if (noteText.isEmpty()) "Empty note removed." else "Note saved for ${staff.cleanName} (${dt.dateLabel})", canUndo = true)
     }
 
@@ -776,9 +955,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
                 comments = updatedComments,
                 changeLogs = (listOf(log) + snap.changeLogs).take(500)
             )
-            viewModelScope.launch {
-                repository.saveSnapshot(nextSnap)
-            }
+            persistSnapshot(nextSnap)
             emitToast("Note cleared.", canUndo = true)
         } else {
             emitToast("No note to clear.")
@@ -823,9 +1000,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             otEntries = updatedOt,
             changeLogs = (listOf(log) + snap.changeLogs).take(500)
         )
-        viewModelScope.launch {
-            repository.saveSnapshot(nextSnap)
-        }
+        persistSnapshot(nextSnap)
         emitToast("Saved OT ($hoursLabel) for ${staff.cleanName} on ${dt.dateLabel}", canUndo = true)
     }
 
@@ -849,9 +1024,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
                 otEntries = updatedOt,
                 changeLogs = (listOf(log) + snap.changeLogs).take(500)
             )
-            viewModelScope.launch {
-                repository.saveSnapshot(nextSnap)
-            }
+            persistSnapshot(nextSnap)
             emitToast("OT cleared for ${staff.cleanName} (${dt.dateLabel}).", canUndo = true)
         } else {
             emitToast("No OT entry to clear.")
@@ -892,17 +1065,13 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             floorManagerRows = updatedFm,
             changeLogs = (listOf(log) + snap.changeLogs).take(500)
         )
-        viewModelScope.launch {
-            repository.saveSnapshot(nextSnap)
-        }
+        persistSnapshot(nextSnap)
         emitToast("Floor Manager updated for ${dt.dateLabel}", canUndo = true)
     }
 
     fun resetToDefaultData() {
         lastUndoSnapshot = snapshot.value
-        viewModelScope.launch {
-            repository.resetToDefault()
-        }
+        persistResetToDefault()
         emitToast("Restored original file data.", canUndo = true)
     }
 
@@ -1036,9 +1205,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             emitToast("Change log is already empty.")
             return
         }
-        viewModelScope.launch {
-            repository.saveSnapshot(snap.copy(changeLogs = emptyList()))
-        }
+        persistSnapshot(snap.copy(changeLogs = emptyList()))
         emitToast("Change log cleared.")
     }
 
@@ -1422,9 +1589,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             changeLogs = (listOf(summaryLog) + newLogs + snap.changeLogs).take(500)
         )
         _importPreview.value = null
-        viewModelScope.launch {
-            repository.saveSnapshot(nextSnap)
-        }
+        persistSnapshot(nextSnap)
         val parts = buildList {
             if (shiftUpdateCount > 0) add("$shiftUpdateCount shift(s)")
             if (noteUpdateCount > 0) add("$noteUpdateCount note(s)")
@@ -1452,6 +1617,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
     fun pinMyProfile(staffRow: Int?) {
         viewModelScope.launch {
             prefsRepository.setPinnedStaffRow(staffRow)
+            syncPrefsToCloud()
         }
         val staffName = staffRow?.let { r -> snapshot.value.allStaff.find { it.row == r }?.cleanName }
         emitToast(
@@ -1481,6 +1647,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
     fun setRememberDefaultFilters(enabled: Boolean) {
         viewModelScope.launch {
             prefsRepository.setRememberDefaultFilters(enabled)
+            syncPrefsToCloud()
         }
         emitToast(
             if (enabled) "Default launch filters enabled."
@@ -1497,6 +1664,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
                 compactDaily = cur.isCompactDaily
             )
             prefsRepository.setRememberDefaultFilters(true)
+            syncPrefsToCloud()
         }
         emitToast("Saved current filters as default launch view!")
     }
@@ -1508,6 +1676,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
                 shiftFilter = "all",
                 compactDaily = false
             )
+            syncPrefsToCloud()
         }
         _filters.value = RosterFilterState()
         emitToast("Default launch filters cleared.")
@@ -1544,7 +1713,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
 
     fun sendTestEssAlert() {
         val posted = RosterNotificationManager.postEssNotification(
-            context = getApplication(),
+            context = app,
             snapshot = snapshot.value,
             isTest = true
         )
@@ -1556,7 +1725,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
 
     fun sendTestPersonalAlert() {
         val posted = RosterNotificationManager.sendTestPersonalNotification(
-            context = getApplication(),
+            context = app,
             snapshot = snapshot.value,
             prefs = userPrefs.value
         )

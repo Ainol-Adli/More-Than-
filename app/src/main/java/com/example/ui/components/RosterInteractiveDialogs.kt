@@ -586,12 +586,21 @@ fun StaffQuickActionsDialog(
                         StaffMonogramAvatar(staff = staff, size = 38.dp)
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = staff.cleanName,
+                                text = if (staff.staffId.isNotEmpty()) "${staff.cleanName} (${staff.staffId})" else staff.cleanName,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
+                            if (staff.fullName.isNotEmpty()) {
+                                Text(
+                                    text = staff.fullName,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Text(
                                 text = "${staff.group} • Work ${staff.workDays}d • Off ${staff.offDays}d • Leave ${staff.leaveDays}d",
                                 style = MaterialTheme.typography.bodySmall,

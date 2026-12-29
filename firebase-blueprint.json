@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "RosterDocument": {
+      "title": "RosterDocument",
+      "description": "Shared monthly contact centre shift roster synced live across Android and Web clients. Document ID matches monthKey (e.g., jan_2027).",
+      "type": "object",
+      "properties": {
+        "monthKey": {
+          "type": "string",
+          "description": "Unique month identifier matching the document ID (e.g., jan_2027)."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the admin user who first initialized this roster document."
+        },
+        "mainRows": {
+          "type": "array",
+          "description": "Bounded list (max 60) of Bangi and HQ staff roster row maps."
+        },
+        "ccsTlRows": {
+          "type": "array",
+          "description": "Bounded list (max 40) of CCS and Team Leader roster row maps."
+        },
+        "floorManagerRows": {
+          "type": "array",
+          "description": "Bounded list (max 10) of daily Floor Manager assignment maps."
+        },
+        "comments": {
+          "type": "object",
+          "description": "Map of cell coordinate (e.g., A6) to comment map {author, staff, text}."
+        },
+        "otEntries": {
+          "type": "object",
+          "description": "Map of cell coordinate (e.g., A6) to OT map {timeRange, hours, updatedBy, note}."
+        },
+        "changeLogs": {
+          "type": "array",
+          "description": "Bounded list (max 100) of recent admin change log maps."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Display name or email prefix of the admin who made the latest edit."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was created; clients must write FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was last updated; clients must write FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "monthKey",
+        "ownerId",
+        "mainRows",
+        "ccsTlRows",
+        "floorManagerRows",
+        "comments",
+        "otEntries",
+        "changeLogs",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Private per-user preferences synced for the authenticated user across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID matching the document ID."
+        },
+        "pinnedStaffRow": {
+          "type": "integer",
+          "description": "Optional pinned staff row number."
+        },
+        "rememberDefaultFilters": {
+          "type": "boolean",
+          "description": "Whether default roster filters should be applied on launch."
+        },
+        "defaultGroupFilter": {
+          "type": "string",
+          "description": "Saved default unit/group filter."
+        },
+        "defaultShiftFilter": {
+          "type": "string",
+          "description": "Saved default shift filter."
+        },
+        "defaultCompactDaily": {
+          "type": "boolean",
+          "description": "Saved compact daily view preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created; clients must write FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated; clients must write FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server/Console-managed marker document granting admin write permission on shared rosters.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Optional flag indicating admin status."
+        }
+      }
+    }
+  },
+  "firestore": {
+    "/rosters/{rosterId}": {
+      "schema": {
+        "$ref": "RosterDocument"
+      },
+      "description": "Shared monthly roster document readable by signed-in team members and writable only by admins."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "UserPreferences"
+      },
+      "description": "Per-user private preferences scoped strictly to the authenticated owner UID."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "AdminMarker"
+      },
+      "description": "Read-own-status admin authorization documents managed outside client SDKs."
+    }
+  }
+}

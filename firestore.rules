@@ -1,0 +1,162 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Helper Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             ('email_verified' in request.auth.token) &&
+             ('email' in request.auth.token) &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'payjackers@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // --- Validation Helpers ---
+    function isValidRosterDocument(data, rosterId) {
+      return data.monthKey is string &&
+             data.monthKey == rosterId &&
+             data.monthKey.size() >= 3 &&
+             data.monthKey.size() <= 40 &&
+             data.ownerId is string &&
+             data.ownerId.size() >= 1 &&
+             data.ownerId.size() <= 128 &&
+             data.mainRows is list &&
+             data.mainRows.size() <= 60 &&
+             (data.mainRows.size() == 0 || data.mainRows[0] is map) &&
+             data.ccsTlRows is list &&
+             data.ccsTlRows.size() <= 40 &&
+             (data.ccsTlRows.size() == 0 || data.ccsTlRows[0] is map) &&
+             data.floorManagerRows is list &&
+             data.floorManagerRows.size() <= 10 &&
+             (data.floorManagerRows.size() == 0 || data.floorManagerRows[0] is map) &&
+             data.comments is map &&
+             data.comments.size() <= 500 &&
+             data.otEntries is map &&
+             data.otEntries.size() <= 500 &&
+             data.changeLogs is list &&
+             data.changeLogs.size() <= 100 &&
+             (data.changeLogs.size() == 0 || data.changeLogs[0] is map) &&
+             data.updatedBy is string &&
+             data.updatedBy.size() <= 120 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             (!('pinnedStaffRow' in data) || (data.pinnedStaffRow is int && data.pinnedStaffRow >= 1 && data.pinnedStaffRow <= 500)) &&
+             (!('rememberDefaultFilters' in data) || data.rememberDefaultFilters is bool) &&
+             (!('defaultGroupFilter' in data) || (data.defaultGroupFilter is string && data.defaultGroupFilter.size() <= 40)) &&
+             (!('defaultShiftFilter' in data) || (data.defaultShiftFilter is string && data.defaultShiftFilter.size() <= 40)) &&
+             (!('defaultCompactDaily' in data) || data.defaultCompactDaily is bool) &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // --- Shared Monthly Roster Documents ---
+    match /rosters/{rosterId} {
+      // Signed-in team members can fetch/listen to a specific known roster document (e.g., jan_2027).
+      // Blanket collection listing is disabled.
+      allow get: if isSignedIn() && isValidId(rosterId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(rosterId) &&
+                       incoming().keys().hasAll([
+                         'monthKey', 'ownerId', 'mainRows', 'ccsTlRows',
+                         'floorManagerRows', 'comments', 'otEntries',
+                         'changeLogs', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'monthKey', 'ownerId', 'mainRows', 'ccsTlRows',
+                         'floorManagerRows', 'comments', 'otEntries',
+                         'changeLogs', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().createdAt <= request.time &&
+                       isValidRosterDocument(incoming(), rosterId) &&
+                       isAdmin();
+
+      allow update: if isSignedIn() &&
+                       isValidId(rosterId) &&
+                       isValidRosterDocument(incoming(), rosterId) &&
+                       isAdmin() &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().monthKey == existing().monthKey &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'mainRows', 'ccsTlRows', 'floorManagerRows',
+                         'comments', 'otEntries', 'changeLogs',
+                         'updatedBy', 'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(rosterId) && isAdmin();
+    }
+
+    // --- Per-User Private Preferences ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().keys().hasAll(['userId', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'pinnedStaffRow', 'rememberDefaultFilters',
+                         'defaultGroupFilter', 'defaultShiftFilter', 'defaultCompactDaily',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidUserPreferences(incoming(), userId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserPreferences(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'pinnedStaffRow', 'rememberDefaultFilters',
+                         'defaultGroupFilter', 'defaultShiftFilter', 'defaultCompactDaily',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // --- Admin Authorization Markers (Console/Server Managed Only) ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

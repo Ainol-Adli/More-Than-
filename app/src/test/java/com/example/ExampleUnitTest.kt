@@ -408,9 +408,9 @@ class ExampleUnitTest {
         assertTrue(dailyFull.contains("Date: *4-Jan-2027 (Mon)*"))
         assertTrue(dailyFull.contains("On Duty:"))
         assertTrue(dailyFull.contains("Floor Mgr:"))
-        assertTrue(dailyFull.contains("*Shuhada* (BANGI) — *MC*"))
+        assertTrue(dailyFull.contains("*Shuhada* (A6917 • BANGI) — *MC*"))
         assertTrue(dailyFull.contains("Reason: Fever"))
-        assertTrue(dailyFull.contains("*Aliff Khandi* (CCS) — *MSR*"))
+        assertTrue(dailyFull.contains("*Aliff Khandi* (A7052 • CCS) — *MSR*"))
         assertTrue(dailyFull.contains("Reason: Headache"))
         assertTrue(dailyFull.contains("ESS Due < 11:00 AM"))
         assertTrue(dailyFull.contains("*Summary:* MC: 1 | MSR: 1"))
@@ -451,5 +451,41 @@ class ExampleUnitTest {
         )
         assertTrue(monthly.contains("Date Scope: *January 2027*"))
         assertTrue(monthly.contains("4-Jan: *MC*"))
+    }
+
+    @Test
+    fun staffDirectoryCoversAll30StaffAndSupportsIdAndFullNameSearchAndImport() {
+        val snap = DefaultRosterData.defaultSnapshot()
+        assertEquals(30, snap.allStaff.size)
+        assertTrue(snap.allStaff.all { it.staffId.matches(Regex("""A\d{4}""")) && it.fullName.isNotBlank() })
+        assertEquals(30, snap.allStaff.map { it.staffId }.distinct().size)
+
+        // Search by Staff ID
+        val byId = RosterReportGenerator.filterStaff(snap, "A6917", null, "all", "all", null)
+        assertEquals(1, byId.size)
+        assertEquals("Shuhada", byId.first().cleanName)
+
+        // Search by Official Full Name
+        val byFull = RosterReportGenerator.filterStaff(snap, "MOHD AINOL ADLI", null, "all", "all", null)
+        assertEquals(1, byFull.size)
+        assertEquals("Mohd Ainol", byFull.first().cleanName)
+
+        // WhatsApp importer matches by Staff ID even when name is abbreviated
+        val matchedById = WhatsAppTxtImporter.matchStaffRow(
+            rawName = "A8418 Staff",
+            senderLabel = "",
+            staffList = snap.allStaff,
+            allowSenderFallback = false
+        )
+        assertEquals(27, matchedById?.row) // Alif Zikry
+
+        // WhatsApp importer matches by full official name
+        val matchedByFull = WhatsAppTxtImporter.matchStaffRow(
+            rawName = "NURUL AZIELLA BINTI JOS @ JOSINI",
+            senderLabel = "",
+            staffList = snap.allStaff,
+            allowSenderFallback = false
+        )
+        assertEquals(22, matchedByFull?.row) // Aziella
     }
 }

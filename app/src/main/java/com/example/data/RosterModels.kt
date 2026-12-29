@@ -61,6 +61,19 @@ data class StaffRow(
 
     val reportName: String
         get() = name.replace(" - AGRONETBIZ Hotline", " (Agronetbiz)").trim()
+
+    val staffId: String
+        get() = DefaultRosterData.STAFF_DIRECTORY[row]?.first.orEmpty()
+
+    val fullName: String
+        get() = DefaultRosterData.STAFF_DIRECTORY[row]?.second.orEmpty()
+
+    fun matchesSearchQuery(queryLower: String): Boolean {
+        if (queryLower.isEmpty()) return true
+        return name.lowercase().contains(queryLower) ||
+            staffId.lowercase().contains(queryLower) ||
+            fullName.lowercase().contains(queryLower)
+    }
 }
 
 @Immutable

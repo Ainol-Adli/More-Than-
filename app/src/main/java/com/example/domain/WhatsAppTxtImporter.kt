@@ -762,13 +762,31 @@ object WhatsAppTxtImporter {
         val senderNorm = normalizePersonKey(senderLabel)
         if (nameNorm.isEmpty()) return null
 
+        // Fast exact Staff ID match (e.g., "A6917" in name or sender)
+        val idRegex = Regex("""\b(A\d{4})\b""", RegexOption.IGNORE_CASE)
+        val nameIds = idRegex.findAll(rawName).map { it.groupValues[1].uppercase(Locale.US) }.toSet()
+        if (nameIds.isNotEmpty()) {
+            staffList.firstOrNull { it.staffId.isNotEmpty() && it.staffId.uppercase(Locale.US) in nameIds }?.let {
+                return it
+            }
+        }
+        if (allowSenderFallback && senderLabel.isNotBlank()) {
+            val senderIds = idRegex.findAll(senderLabel).map { it.groupValues[1].uppercase(Locale.US) }.toSet()
+            if (senderIds.isNotEmpty()) {
+                staffList.firstOrNull { it.staffId.isNotEmpty() && it.staffId.uppercase(Locale.US) in senderIds }?.let {
+                    return it
+                }
+            }
+        }
+
         var bestStaff: StaffRow? = null
         var bestScore = 0
 
         for (staff in staffList) {
             val aliases = STAFF_ALIASES[staff.row].orEmpty() + listOf(
                 normalizePersonKey(staff.cleanName),
-                normalizePersonKey(staff.reportName)
+                normalizePersonKey(staff.reportName),
+                normalizePersonKey(staff.fullName)
             )
             val distinctAliases = aliases.map { normalizePersonKey(it) }.filter { it.isNotEmpty() }.distinct()
 

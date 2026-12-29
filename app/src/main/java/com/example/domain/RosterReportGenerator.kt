@@ -42,7 +42,7 @@ object RosterReportGenerator {
                 else -> rowGroup.contains(groupFilter)
             }
             val nameOk = selectedStaffRow == null || item.row == selectedStaffRow
-            val queryOk = qLower.isEmpty() || item.name.lowercase().contains(qLower)
+            val queryOk = item.matchesSearchQuery(qLower)
             val shiftOk = if (shiftFilter == "all") {
                 true
             } else if (shiftFilter == "OT") {
@@ -197,7 +197,8 @@ object RosterReportGenerator {
                     if (selectedDays.isEmpty()) return@forEach
                     hasAny = true
                     lines.add("")
-                    lines.add(item.reportName)
+                    val idSuffix = item.staffId.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()
+                    lines.add("${item.reportName}$idSuffix")
 
                     if (format == ReportFormat.DETAILED) {
                         selectedDays.forEach { d ->
@@ -374,7 +375,10 @@ object RosterReportGenerator {
         val codeCounts = linkedMapOf<String, Int>()
         scopeGroups.forEachIndexed { idx, g ->
             val staff = staffByRow[g.row]
-            val unitLabel = staff?.group?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+            val unitLabel = buildList {
+                staff?.staffId?.takeIf { it.isNotBlank() }?.let { add(it) }
+                staff?.group?.takeIf { it.isNotBlank() }?.let { add(it) }
+            }.takeIf { it.isNotEmpty() }?.joinToString(" • ")?.let { " ($it)" }.orEmpty()
             val leaveSummary = if (dateFilterIndex != null) {
                 g.entries.joinToString(" / ") { "*${it.code}*" }
             } else {

@@ -1,0 +1,18 @@
+{
+  "name": "Agrobank CC Roster",
+  "short_name": "CC Roster",
+  "description": "Agrobank Contact Centre January 2027 Shift Roster for iPhone & Android",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F0F12",
+  "theme_color": "#18181B",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

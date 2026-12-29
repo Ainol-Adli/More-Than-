@@ -161,7 +161,8 @@ fun RosterScreen(
             snapshot.staffSections.forEach { (sectionLabel, items) ->
                 add(DropdownOption<Int?>(null, sectionLabel, isHeader = true))
                 items.forEach { item ->
-                    add(DropdownOption<Int?>(item.row, item.reportName))
+                    val idSuffix = item.staffId.takeIf { it.isNotEmpty() }?.let { " ($it)" }.orEmpty()
+                    add(DropdownOption<Int?>(item.row, "${item.reportName}$idSuffix"))
                 }
             }
         }
@@ -171,8 +172,10 @@ fun RosterScreen(
         if (filters.selectedStaffRow == null) {
             "Choose Staff: All (${snapshot.allStaff.size})"
         } else {
-            snapshot.allStaff.find { it.row == filters.selectedStaffRow }?.reportName
-                ?: "Choose Staff: All (${snapshot.allStaff.size})"
+            snapshot.allStaff.find { it.row == filters.selectedStaffRow }?.let {
+                val idSuffix = it.staffId.takeIf { id -> id.isNotEmpty() }?.let { id -> " ($id)" }.orEmpty()
+                "${it.reportName}$idSuffix"
+            } ?: "Choose Staff: All (${snapshot.allStaff.size})"
         }
     }
 
@@ -374,7 +377,7 @@ fun RosterScreen(
                             OutlinedTextField(
                                 value = filters.searchQuery,
                                 onValueChange = onSearchChange,
-                                placeholder = { Text("Search staff name...", maxLines = 1) },
+                                placeholder = { Text("Search name, full name, or Staff ID...", maxLines = 1) },
                                 leadingIcon = {
                                     Icon(
                                         Icons.Default.Search,
@@ -1010,7 +1013,7 @@ private fun CompactDailyStaffRow(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
                         ) {
                             Text(
-                                text = staff.group,
+                                text = if (staff.staffId.isNotEmpty()) "${staff.staffId} • ${staff.group}" else staff.group,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
