@@ -154,20 +154,20 @@ object RosterLogic {
     const val ADMIN_PASSWORD = "0123"
 
     val LEAVE_CODES = setOf(
-        "AL", "0.5 AL", "AL/RL", "RL", "URL", "BL", "ML",
+        "AL", "0.5 AL", "AL/RL", "AL/URL", "RL", "URL", "BL", "ML",
         "CL", "HL", "MC", "EL", "MG", "MRG", "PL", "H", "MSR"
     )
 
     val UNPLANNED_LEAVE_CODES = setOf("MC", "EL", "CL", "HL", "MSR")
 
     val SHIFT_ORDER = listOf(
-        "7AM", "8AM", "9AM", "10AM", "11AM", "Biz", "WFH", "PH",
-        "AL", "0.5 AL", "AL/RL", "RL", "URL", "BL", "ML", "MC", "CL", "EL", "HL", "MSR", "MG", "OFF"
+        "7AM", "8AM", "9AM", "10AM", "11AM", "Biz", "WFH", "T", "PH",
+        "AL", "0.5 AL", "AL/RL", "AL/URL", "RL", "URL", "BL", "ML", "MC", "CL", "EL", "HL", "MSR", "MG", "OFF"
     )
 
     val ADMIN_QUICK_SHIFTS = listOf(
-        "7AM", "8AM", "9AM", "10AM", "11AM", "Biz", "WFH", "OFF", "PH",
-        "AL", "0.5 AL", "AL/RL", "RL", "URL", "BL", "ML", "MC", "CL", "EL", "HL", "MSR", "MG"
+        "7AM", "8AM", "9AM", "10AM", "11AM", "Biz", "WFH", "T", "OFF", "PH",
+        "AL", "0.5 AL", "AL/RL", "AL/URL", "RL", "URL", "BL", "ML", "MC", "CL", "EL", "HL", "MSR", "MG"
     )
 
     fun isLeaveCode(value: String?): Boolean =
@@ -213,7 +213,7 @@ object RosterLogic {
         if (s == "OFF" || s == "0") return "off"
         if (s in setOf("7AM", "8AM", "9AM", "10AM", "11AM", "WFH", "T")) return "work"
         if (s == "Biz") return if (isBizStaff) null else "work"
-        if (s in setOf("AL", "AL/RL", "RL", "BL", "ML", "CL", "EL", "HL", "MG", "MRG", "MC", "PL", "H", "MSR")) return "leave"
+        if (s in setOf("AL", "AL/RL", "AL/URL", "RL", "BL", "ML", "CL", "EL", "HL", "MG", "MRG", "MC", "PL", "H", "MSR")) return "leave"
         return null
     }
 
@@ -308,7 +308,7 @@ object RosterLogic {
                 for (j in (lastIdx + 1) until DefaultRosterData.DATES.size) {
                     if (isOnDutyShift(item.days.getOrElse(j) { "" })) {
                         val dt = DefaultRosterData.DATES[j]
-                        nextWork = "${dt.dateLabel}-2026 (${dt.dayOfWeek})"
+                        nextWork = "${dt.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${dt.dayOfWeek})"
                         break
                     }
                 }

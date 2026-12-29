@@ -544,7 +544,7 @@ fun StaffCalendarCard(
 
             CrmtdAccentBar(height = 2.5.dp)
 
-            // 7-Column December 2026 Calendar Grid (Mon - Sun)
+            // 7-Column Month Calendar Grid (Mon - Sun)
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -748,10 +748,13 @@ fun KpiSummarySection(
                 }
             }
         }
+        val totalDays = DefaultRosterData.DATES.size.coerceAtLeast(1)
+        val weekdayCount = DefaultRosterData.DATES.count { it.dayOfWeek != "Sat" && it.dayOfWeek != "Sun" }.coerceAtLeast(1)
+        val weekendCount = DefaultRosterData.DATES.count { it.dayOfWeek == "Sat" || it.dayOfWeek == "Sun" }.coerceAtLeast(1)
         Triple(
-            (totalWork / 29.0).roundToInt(),
-            (weekdayWork / 21.3).roundToInt(),
-            (weekendWork / 8.0).roundToInt()
+            (totalWork.toDouble() / totalDays).roundToInt(),
+            (weekdayWork.toDouble() / weekdayCount).roundToInt(),
+            (weekendWork.toDouble() / weekendCount).roundToInt()
         )
     }
 
@@ -840,7 +843,7 @@ fun KpiSummarySection(
             }
         )
         KpiCard(
-            label = "DEC 2026 OVERTIME (OT) TRACKER",
+            label = "${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL.uppercase()} OVERTIME (OT) TRACKER",
             value = "${RosterLogic.formatOtHours(totalOtHoursAll)} (${staffOtLeaderboard.size} staff)",
             sub = "${snapshot.otEntries.size} OT entries logged" +
                 if (onFilterStaffOt != null) " • Tap a staff chip to filter their OT days" else "",
@@ -1129,7 +1132,7 @@ fun AgroCalendarDatePickerField(
     modifier: Modifier = Modifier,
     allowClear: Boolean = true,
     clearLabel: String = "Highlight Date: None",
-    dialogTitle: String = "Select December 2026 Date"
+    dialogTitle: String = "Select ${DefaultRosterData.ROSTER_MONTH_LABEL} Date"
 ) {
     var showDialog by remember { mutableStateOf(false) }
 
@@ -1201,7 +1204,7 @@ fun AgroCalendarDatePickerField(
                 }
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,
-                    contentDescription = "Open December 2026 Calendar",
+                    contentDescription = "Open ${DefaultRosterData.ROSTER_MONTH_LABEL} Calendar",
                     tint = if (isHighlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 6.dp)
                 )
@@ -1263,7 +1266,7 @@ fun DecemberCalendarPickerDialog(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "December 2026 • Mon – Sun",
+                            text = "${DefaultRosterData.ROSTER_MONTH_LABEL} • Mon – Sun",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -1388,7 +1391,7 @@ fun DecemberCalendarPickerDialog(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                text = "11 Dec: Sultan Selangor • 20 Dec: Salary • 25 Dec: Christmas",
+                                text = "1 Jan: New Year • 12 Jan: Training • 19 Jan: Salary • 22 Jan: Thaipusam",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

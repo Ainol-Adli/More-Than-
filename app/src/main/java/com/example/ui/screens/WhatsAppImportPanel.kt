@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.data.DefaultRosterData
 import com.example.data.RosterLogic
 import com.example.data.RosterSnapshot
 import com.example.domain.ParsedImportEntry
@@ -132,7 +133,7 @@ fun UnplannedLeaveImportPanel(
                         border = BorderStroke(1.dp, AgroBlueBorder)
                     ) {
                         Text(
-                            text = "Dec 2026 Only",
+                            text = "${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Only",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color(0xFFD6EBFF),
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
@@ -141,7 +142,7 @@ fun UnplannedLeaveImportPanel(
                 }
 
                 Text(
-                    text = "Upload a WhatsApp chat .txt export to detect December 2026 unplanned leaves (MC, EL, CL, HL, MSR, Timeslip) OR OT Tracker lists. Preview matched names first, then confirm to update.",
+                    text = "Upload a WhatsApp chat .txt export to detect ${DefaultRosterData.ROSTER_MONTH_LABEL} unplanned leaves (MC, EL, CL, HL, MSR, Timeslip) OR OT Tracker lists. Preview matched names first, then confirm to update.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -163,7 +164,7 @@ fun UnplannedLeaveImportPanel(
                             color = Color.White
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Scanning Dec 2026 notices...")
+                        Text("Scanning ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} notices...")
                     } else {
                         Icon(
                             imageVector = Icons.Default.UploadFile,
@@ -264,9 +265,9 @@ fun ImportPreviewConfirmDialog(
                 ) {
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         val dialogHeading = when {
-                            preview.hasLeaveEntries && preview.hasOtEntries -> "Preview Dec 2026 Leave & OT"
-                            preview.hasOtEntries -> "Preview Dec 2026 OT Tracker"
-                            else -> "Preview Dec 2026 Unplanned Leave"
+                            preview.hasLeaveEntries && preview.hasOtEntries -> "Preview ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Leave & OT"
+                            preview.hasOtEntries -> "Preview ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} OT Tracker"
+                            else -> "Preview ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Unplanned Leave"
                         }
                         Text(
                             text = dialogHeading,
@@ -339,7 +340,7 @@ fun ImportPreviewConfirmDialog(
 
                     if (preview.ignoredNonDec2026Count > 0) {
                         Text(
-                            text = "Filtered out ${preview.ignoredNonDec2026Count} notice(s) outside December 2026.",
+                            text = "Filtered out ${preview.ignoredNonDec2026Count} notice(s) outside ${DefaultRosterData.ROSTER_MONTH_LABEL}.",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -414,9 +415,9 @@ fun ImportPreviewConfirmDialog(
                             item(key = "empty_matched") {
                                 EmptyPreviewBox(
                                     message = if (activeFilter == PreviewTabFilter.NEW_ONLY && preview.matchedEntries.isNotEmpty()) {
-                                        "All matched December 2026 entries are already synced in the roster. Tap \"All Matched\" to review them."
+                                        "All matched ${DefaultRosterData.ROSTER_MONTH_LABEL} entries are already synced in the roster. Tap \"All Matched\" to review them."
                                     } else {
-                                        "No matched roster staff found in December 2026 notices."
+                                        "No matched roster staff found in ${DefaultRosterData.ROSTER_MONTH_LABEL} notices."
                                     }
                                 )
                             }
@@ -435,7 +436,7 @@ fun ImportPreviewConfirmDialog(
                     } else {
                         if (preview.unmatchedEntries.isEmpty()) {
                             item(key = "empty_unmatched") {
-                                EmptyPreviewBox("Every December 2026 notice matched a roster staff member.")
+                                EmptyPreviewBox("Every ${DefaultRosterData.ROSTER_MONTH_LABEL} notice matched a roster staff member.")
                             }
                         } else {
                             item(key = "unmatched_hint") {
@@ -792,7 +793,7 @@ private fun UnmatchedImportEntryCard(
                 )
             }
             Text(
-                text = "Dec 2026 Dates: ${entry.dateSummary}",
+                text = "${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Dates: ${entry.dateSummary}",
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.primary
             )

@@ -342,7 +342,7 @@ object RosterImageRenderer {
                 textPaint.textAlign = Paint.Align.LEFT
 
                 item.days.forEachIndexed { dIdx, valCode ->
-                    val slot = dIdx + DefaultRosterData.DEC_2026_START_OFFSET
+                    val slot = dIdx + DefaultRosterData.MONTH_START_OFFSET
                     val bx = cx + calPadX + (slot % 7) * (cellW + cellGap)
                     val by = cy + calPadY + (slot / 7) * (cellH + cellGap)
                     val st = card.dayStates.getOrElse(dIdx) { ExportDayState() }
@@ -451,7 +451,7 @@ object RosterImageRenderer {
         textPaint.textSize = 11f
         textPaint.textAlign = Paint.Align.LEFT
         canvas.drawText(
-            "AGROBANK CONTACT CENTRE • DEC 2026 ROSTER • ${cards.size} CARD${if (cards.size > 1) "S" else ""} EXPORTED",
+            "AGROBANK CONTACT CENTRE • ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL.uppercase()} ROSTER • ${cards.size} CARD${if (cards.size > 1) "S" else ""} EXPORTED",
             pad,
             totalH - pad - 4f,
             textPaint

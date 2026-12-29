@@ -16,6 +16,11 @@ enum class ReportFormat(val key: String, val label: String) {
     COMPACT("txt-compact", "Compact (By Staff & Shift)")
 }
 
+enum class WaMessageMode(val label: String) {
+    ESS_REMINDER("Staff ESS Reminder"),
+    LEADERS_REPORT("Leaders Report")
+}
+
 object RosterReportGenerator {
 
     private const val DIVIDER = "----------------------------------------"
@@ -87,12 +92,12 @@ object RosterReportGenerator {
         if (dateIndex != null) filtersDesc.add("Date: ${dates[dateIndex].dateLabel} (${dates[dateIndex].dayOfWeek})")
 
         val lines = mutableListOf(
-            "DEC 2026 CONTACT CENTRE SHIFT ROSTER",
+            "${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL.uppercase()} CONTACT CENTRE SHIFT ROSTER",
             "Filter: ${if (filtersDesc.isNotEmpty()) filtersDesc.joinToString(" | ") else "All Staff"}",
             if (dateIndex != null) {
                 "On Duty (${dates[dateIndex].dateLabel}): $totalOnDutyShifts"
             } else {
-                "On Duty Shifts (1-31 Dec): $totalOnDutyShifts"
+                "On Duty Shifts (1-${dates.size} ${DefaultRosterData.ROSTER_MONTH_SHORT}): $totalOnDutyShifts"
             },
             DIVIDER
         )
@@ -182,7 +187,7 @@ object RosterReportGenerator {
                         val dt = dates[idx]
                         selectedDays.add(
                             DutyEntry(
-                                dayNum = dt.dateLabel.replace("-Dec", ""),
+                                dayNum = dt.dateLabel.substringBefore("-"),
                                 shortDate = "${dt.dateLabel} (${dt.dayOfWeek})",
                                 shift = shift
                             )
@@ -224,7 +229,7 @@ object RosterReportGenerator {
         if (rows.isEmpty()) return "No change log entries recorded."
 
         val lines = mutableListOf(
-            "AGROBANK DEC 2026 ROSTER - ADMIN CHANGE LOG",
+            "AGROBANK ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL.uppercase()} ROSTER - ADMIN CHANGE LOG",
             "Total Entries: ${rows.size}",
             DIVIDER
         )
@@ -257,10 +262,10 @@ object RosterReportGenerator {
     ): String {
         val greeting = getCurrentGreeting()
         val scopeLabel = if (dateFilterIndex == null) {
-            "December 2026"
+            DefaultRosterData.ROSTER_MONTH_LABEL
         } else {
             val dt = DefaultRosterData.DATES[dateFilterIndex]
-            "${dt.dateLabel}-2026 (${dt.dayOfWeek})"
+            "${dt.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${dt.dayOfWeek})"
         }
 
         if (groups.isEmpty()) {
@@ -309,14 +314,121 @@ object RosterReportGenerator {
         return lines.joinToString("\n")
     }
 
+    fun buildWhatsAppLeadersReport(
+        snapshot: RosterSnapshot,
+        groups: List<UnplannedStaffGroup>,
+        targetRow: Int?,
+        dateFilterIndex: Int?,
+        tlLabel: String,
+        includeHeadcountAndNotes: Boolean = true
+    ): String {
+        val greeting = getCurrentGreeting()
+        val scopeGroups = if (targetRow != null) {
+            groups.filter { it.row == targetRow }
+        } else {
+            groups
+        }
+        val staffByRow = snapshot.allStaff.associateBy { it.row }
+        val lines = mutableListOf(
+            "Assalamualaikum & $greeting Leaders,",
+            "",
+            "*AGROBANK CONTACT CENTRE — UNPLANNED LEAVE REPORT*"
+        )
+
+        if (dateFilterIndex != null && dateFilterIndex in DefaultRosterData.DATES.indices) {
+            val dt = DefaultRosterData.DATES[dateFilterIndex]
+            lines.add("Date: *${dt.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${dt.dayOfWeek})*")
+            if (includeHeadcountAndNotes) {
+                val workingAll = snapshot.allStaff.filter {
+                    RosterLogic.isOnDutyShift(it.days.getOrElse(dateFilterIndex) { "" })
+                }
+                val workingTls = workingAll.count { it.group == "TL" }
+                val workingAgents = workingAll.size - workingTls
+                val fms = snapshot.floorManagerRows.mapNotNull { fm ->
+                    val person = fm.days.getOrElse(dateFilterIndex) { "" }.trim()
+                    if (person.isEmpty()) null
+                    else {
+                        val shortLabel = fm.label.replace("Floor Manager ", "")
+                        if (shortLabel.equals("Full Day", ignoreCase = true)) person
+                        else "$person ($shortLabel)"
+                    }
+                }
+                val fmPart = if (fms.isNotEmpty()) " | Floor Mgr: *${fms.joinToString(", ")}*" else ""
+                lines.add("On Duty: *${workingAll.size}* ($workingAgents Agents/CCS + $workingTls TL)$fmPart")
+            }
+        } else {
+            lines.add("Date Scope: *${DefaultRosterData.ROSTER_MONTH_LABEL}*")
+        }
+
+        lines.add("")
+        if (scopeGroups.isEmpty()) {
+            lines.add("No unplanned leave (MC / EL / CL / HL / MSR) reported.")
+            lines.add("")
+            lines.add("*Reported by:* $tlLabel")
+            return lines.joinToString("\n")
+        }
+
+        val staffWord = if (scopeGroups.size == 1) "1 staff" else "${scopeGroups.size} staff"
+        lines.add("*Unplanned Leave / MC ($staffWord):*")
+
+        val codeCounts = linkedMapOf<String, Int>()
+        scopeGroups.forEachIndexed { idx, g ->
+            val staff = staffByRow[g.row]
+            val unitLabel = staff?.group?.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+            val leaveSummary = if (dateFilterIndex != null) {
+                g.entries.joinToString(" / ") { "*${it.code}*" }
+            } else {
+                g.entries.joinToString(", ") { "${it.dateText.substringBefore(" (")}: *${it.code}*" }
+            }
+            lines.add("${idx + 1}. *${g.cleanName}*$unitLabel — $leaveSummary")
+
+            if (includeHeadcountAndNotes) {
+                val noteParts = g.entries.mapNotNull { entry ->
+                    val coord = DefaultRosterData.COL_LETTERS.getOrNull(entry.dayIndex)?.let { "$it${g.row}" }
+                        ?: return@mapNotNull null
+                    val rawNote = snapshot.comments[coord]?.text?.replace("\n", " ")?.trim().orEmpty()
+                    if (rawNote.isEmpty()) null
+                    else if (g.entries.size > 1) "${entry.dateText.substringBefore(" (")}: $rawNote"
+                    else rawNote
+                }.distinct()
+                if (noteParts.isNotEmpty()) {
+                    lines.add("   • Reason: ${noteParts.joinToString("; ")}")
+                }
+            }
+
+            lines.add("   • Return: ${g.nextWorkingDay} • ESS Due < 11:00 AM")
+            g.entries.forEach { entry ->
+                codeCounts[entry.code] = (codeCounts[entry.code] ?: 0) + 1
+            }
+        }
+
+        val orderedCodes = listOf("MC", "EL", "CL", "HL", "MSR")
+        val summaryParts = buildList {
+            orderedCodes.forEach { code ->
+                val count = codeCounts[code] ?: 0
+                if (count > 0) add("$code: $count")
+            }
+            codeCounts.forEach { (code, count) ->
+                if (code !in orderedCodes && count > 0) add("$code: $count")
+            }
+        }
+
+        lines.add("")
+        if (summaryParts.isNotEmpty()) {
+            lines.add("*Summary:* ${summaryParts.joinToString(" | ")}")
+        }
+        lines.add("*Reported by:* $tlLabel")
+        return lines.joinToString("\n")
+    }
+
     fun buildOtTrackerWhatsAppText(snapshot: RosterSnapshot): String {
         val sb = StringBuilder()
-        sb.append("OT TRACKER DECEMBER 2026\n")
+        sb.append("OT TRACKER ${DefaultRosterData.ROSTER_MONTH_LABEL.uppercase()}\n")
         val allStaffByRow = snapshot.allStaff.associateBy { it.row }
 
         DefaultRosterData.DATES.forEachIndexed { dIdx, _ ->
             val dayNum = (dIdx + 1).toString().padStart(2, '0')
-            sb.append("\n$dayNum/12/2026\n")
+            sb.append("\n$dayNum/01/${DefaultRosterData.ROSTER_YEAR}\n")
             val dayEntries = snapshot.allStaff.mapNotNull { staff ->
                 val ot = snapshot.otEntryFor(staff.row, dIdx) ?: return@mapNotNull null
                 val displayName = allStaffByRow[staff.row]?.cleanName ?: staff.cleanName
@@ -338,7 +450,7 @@ object RosterReportGenerator {
         val dt = DefaultRosterData.DATES[dIdx]
         val sb = StringBuilder()
         sb.append("*AGROBANK CONTACT CENTRE — DAILY DEPLOYMENT*\n")
-        sb.append("Date: *${dt.dateLabel}-2026 (${dt.dayOfWeek})*")
+        sb.append("Date: *${dt.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${dt.dayOfWeek})*")
         if (dt.event.isNotEmpty()) sb.append(" • _${dt.event}_")
         sb.append("\n")
 

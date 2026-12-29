@@ -1,23 +1,42 @@
 package com.example
 
 import com.example.data.DefaultRosterData
+import com.example.data.OtEntry
 import com.example.data.RosterLogic
 import com.example.domain.ReportFormat
 import com.example.domain.RosterReportGenerator
+import com.example.domain.WhatsAppTxtImporter
+import com.example.notifications.RosterNotificationManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Calendar
 
 class ExampleUnitTest {
 
     @Test
-    fun defaultRosterHas30StaffAnd31DaysEach() {
+    fun defaultRosterHas30StaffAnd31DaysEachForJan2027() {
         val snap = DefaultRosterData.defaultSnapshot()
         assertEquals(30, snap.allStaff.size)
         assertTrue(snap.allStaff.all { it.days.size == 31 })
-        assertEquals(43, snap.comments.size)
+        assertEquals(0, snap.comments.size)
+        assertEquals(0, snap.otEntries.size)
         assertEquals(5, snap.floorManagerRows.size)
+        assertEquals("1-Jan", DefaultRosterData.DATES.first().dateLabel)
+        assertEquals("Fri", DefaultRosterData.DATES.first().dayOfWeek)
+        assertEquals("New Year", DefaultRosterData.DATES.first().event)
+        assertEquals("Verbal Communication Training", DefaultRosterData.DATES[11].event)
+        assertEquals("Salary", DefaultRosterData.DATES[18].event)
+        assertEquals("Thaipusam", DefaultRosterData.DATES[21].event)
+        // Compound Jan 2027 codes & unit rotations
+        val muzaffar = snap.allStaff.first { it.row == 7 }
+        assertEquals("AL/URL", muzaffar.days[17])
+        val zaid = snap.allStaff.first { it.row == 12 }
+        assertEquals("BANGI BIZ", zaid.group)
+        assertEquals("AL/RL", zaid.days[19])
+        val amirSyahmi = snap.allStaff.first { it.row == 25 }
+        assertEquals("BANGI", amirSyahmi.group)
     }
 
     @Test
@@ -41,13 +60,12 @@ class ExampleUnitTest {
             selectedStaffRow = null,
             groupFilter = "all",
             shiftFilter = "all",
-            dateIndex = 2, // 03-Dec (8AM)
+            dateIndex = 2, // 3-Jan (Sun): 9AM
             format = ReportFormat.SUMMARY
         )
-        assertTrue(summaryReport.contains("- Shuhada: 8AM"))
-        assertFalse(summaryReport.contains("AYAH WARDED"))
+        assertTrue(summaryReport.contains("JAN 2027 CONTACT CENTRE SHIFT ROSTER"))
+        assertTrue(summaryReport.contains("- Shuhada: 9AM"))
         assertFalse(summaryReport.contains("BANGI"))
-        assertFalse(summaryReport.contains("On Leave"))
 
         val detailedReport = RosterReportGenerator.buildSearchReport(
             snapshot = snap,
@@ -60,36 +78,46 @@ class ExampleUnitTest {
             format = ReportFormat.DETAILED
         )
         assertTrue(detailedReport.contains("Shuhada"))
-        assertTrue(detailedReport.contains("3-Dec (Thu): 8AM"))
-        assertFalse(detailedReport.contains("CL"))
-        assertFalse(detailedReport.contains("AYAH WARDED"))
+        assertTrue(detailedReport.contains("3-Jan (Sun): 9AM"))
+        assertFalse(detailedReport.contains("AL"))
         assertFalse(detailedReport.contains("BANGI"))
     }
 
     @Test
-    fun statDeltaUpdatesOnShiftChange() {
+    fun statDeltaUpdatesOnShiftChangeIncludingCompoundLeaves() {
         val snap = DefaultRosterData.defaultSnapshot()
-        val staff = snap.allStaff.first()
-        val oldShift = staff.days[0] // CL (leave)
-        val newDays = staff.days.toMutableList().apply { this[0] = "9AM" }
-        val updated = RosterLogic.withUpdatedStatDelta(staff, oldShift, "9AM", newDays)
-        assertEquals(staff.workDays + 1, updated.workDays)
-        assertEquals(staff.leaveDays - 1, updated.leaveDays)
+        val muzaffar = snap.allStaff.first { it.row == 7 }
+        val oldShift = muzaffar.days[17] // AL/URL (leave)
+        val newDays = muzaffar.days.toMutableList().apply { this[17] = "9AM" }
+        val updated = RosterLogic.withUpdatedStatDelta(muzaffar, oldShift, "9AM", newDays)
+        assertEquals(muzaffar.workDays + 1, updated.workDays)
+        assertEquals(muzaffar.leaveDays - 1, updated.leaveDays)
     }
 
     @Test
     fun unplannedLeaveDetectionExcludesPlannedLeaves() {
         val snap = DefaultRosterData.defaultSnapshot()
-        val groups = RosterReportGenerator.run {
-            RosterLogic.getDetectedUnplannedStaffGroups(snap.allStaff, null, "ALL")
+        // Baseline Jan 2027 has no unplanned leaves yet
+        val initialGroups = RosterLogic.getDetectedUnplannedStaffGroups(snap.allStaff, null, "ALL")
+        assertTrue(initialGroups.isEmpty())
+
+        // Inject an unplanned MC on Shuhada Jan 2 (idx 1) and verify detection + next working day (3-Jan-2027)
+        val updatedMain = snap.mainRows.map { staff ->
+            if (staff.row == 6) {
+                staff.copy(days = staff.days.toMutableList().apply { this[1] = "MC" })
+            } else {
+                staff
+            }
         }
-        assertTrue(groups.isNotEmpty())
-        assertTrue(groups.any { it.cleanName == "Shuhada" && it.entries.any { e -> e.code == "CL" } })
-        assertFalse(groups.any { it.entries.any { e -> e.code == "AL" || e.code == "URL" } })
+        val groups = RosterLogic.getDetectedUnplannedStaffGroups(updatedMain, null, "ALL")
+        assertTrue(groups.any { it.cleanName == "Shuhada" && it.entries.any { e -> e.code == "MC" } })
+        val shu = groups.first { it.cleanName == "Shuhada" }
+        assertTrue(shu.nextWorkingDay.contains("3-Jan-2027"))
+        assertFalse(groups.any { it.entries.any { e -> e.code == "AL" || e.code == "URL" || e.code == "AL/URL" } })
     }
 
     @Test
-    fun whatsAppImporterFiltersOnlyDecember2026AndMatchesCorrectly() {
+    fun whatsAppImporterFiltersOnlyJanuary2027AndMatchesCorrectly() {
         val sampleChat = """
             [12/2/25, 7:10:00 AM] Agrobank Faiz: Unplanned leave notice - MC/EL/etc
             Name : Faiz Ariffin
@@ -100,115 +128,99 @@ class ExampleUnitTest {
 
             [12/7/26, 5:31:18 PM] +60 19-669 5207: Unplanned leave notice - MC/EL/etc
             Name : Norhasnah Majid
-            Date : 24/11/2026
-            Number of days : 1/2 days
+            Date : 11/12/2026
+            Number of days : 1
             Leave type : EL
-            Reason : Retroactive Nov appointment
+            Reason : Previous Dec 2026 notice
 
-            [12/1/26, 6:54:56 AM] Agrobank Shuhada: Unplanned leave notice - MC/EL/etc
+            [1/2/27, 6:54:56 AM] Agrobank Shuhada: Unplanned leave notice - MC/EL/etc
             Name : Nor Shuhada
-            Date : 1/12/2026
+            Date : 2/1/2027
             Number of days : 1
             Leave type : MC
             Reason : Lower back pain
 
-            [12/1/26, 9:11:21 PM] Agrobank Shuhada: Unplanned leave notice - MC/EL/etc
+            [1/2/27, 9:11:21 PM] Agrobank Shuhada: Unplanned leave notice - MC/EL/etc
             Name : Nor Shuhada
-            Date : 1/12/2026 - 2/12/2026
+            Date : 2/1/2027 - 3/1/2027
             Number of days : 2
             Leave type : CL
             Reason : Ayah warded
 
-            [12/2/26, 10:18:54 AM] +60 14-269 2198: <image omitted> Unplanned leave notice - MC/EL/etc
+            [1/4/27, 10:18:54 AM] +60 14-269 2198: <image omitted> Unplanned leave notice - MC/EL/etc
             Name : Zaid Bin Ab Hadi
-            Date : 02/12/2026
+            Date : 04/01/2027
             Number of day(s) : 4 jam
             Leave type : timeslip
             Reason : Bawa anak ke klinik
 
-            [12/8/26, 8:18:49 AM] Agrobank Alif Khandi: Unplanned leave notice - MC/EL/etc
+            [1/8/27, 8:18:49 AM] Agrobank Alif Khandi: Unplanned leave notice - MC/EL/etc
             Name : Mohamad Alif
-            Date : 08/12/2026
+            Date : 08/01/2027
             Number of days : 1
             Leave type : MSR (approved by HOD En. Izzat)
             Reason : Headache & muscle soreness
 
-            [12/11/26, 7:18:03 AM] @faiizariffin: Unplanned leave notice - MC/EL/etc
+            [1/11/27, 7:18:03 AM] @faiizariffin: Unplanned leave notice - MC/EL/etc
             Name : Faiz Ariffin
-            Date : 11/12/2026
+            Date : 11/01/2027
             Number of days : 1
             Leave type : MSR
             Reason : Batuk & sakit tekak
 
-            [12/11/26, 12:31:08 PM] @faiizariffin: Unplanned leave notice - MC/EL/etc
+            [1/11/27, 12:31:08 PM] @faiizariffin: Unplanned leave notice - MC/EL/etc
             Name : Faiz Ariffin
-            Date : 11/12/2026
+            Date : 11/01/2027
             Number of days : 1
             Leave type : MC
             Reason : Batuk & sakit tekak
 
-            [12/8/26, 8:04:52 AM] @firdaus.din: Unplanned Leave Notice – MC/EL/etc
+            [1/8/27, 8:04:52 AM] @firdaus.din: Unplanned Leave Notice – MC/EL/etc
             Name: Muhammad Firdaus
-            Date: 8/12/26
+            Date: 8/1/27
             Number of days: 1
             Leave type: MSR
             Reason: sakit kepala
         """.trimIndent()
 
         val snap = DefaultRosterData.defaultSnapshot()
-        val preview = com.example.domain.WhatsAppTxtImporter.parseWhatsAppChatTxt(
+        val preview = WhatsAppTxtImporter.parseWhatsAppChatTxt(
             rawText = sampleChat,
             fileName = "chat.txt",
             snapshot = snap
         )
 
-        // 2025 notice & Nov 2026 notice are ignored
+        // 2025 notice & Dec 2026 notice are ignored
         assertEquals(2, preview.ignoredNonDec2026Count)
 
-        // Shuhada Dec 1 (CL supersedes MC), Dec 2 (CL), Zaid Dec 2 (Timeslip), Aliff Khandi Dec 8 (MSR), Faiz Dec 11 (MC supersedes MSR)
+        // Shuhada Jan 2 (CL supersedes MC), Jan 3 (CL), Zaid Jan 4 (Timeslip), Aliff Khandi Jan 8 (MSR), Faiz Jan 11 (MC supersedes MSR)
         assertEquals(5, preview.matchedEntries.size)
 
-        val shuDec1 = preview.matchedEntries.first { it.matchedStaffRow == 6 && it.dayIndex == 0 }
-        assertEquals("CL", shuDec1.proposedShift)
-        assertEquals("Ayah warded", shuDec1.noteToApply)
+        val shuJan2 = preview.matchedEntries.first { it.matchedStaffRow == 6 && it.dayIndex == 1 }
+        assertEquals("CL", shuJan2.proposedShift)
+        assertEquals("Ayah warded", shuJan2.noteToApply)
 
-        val zaidTimeslip = preview.matchedEntries.first { it.matchedStaffRow == 12 && it.dayIndex == 1 }
+        val zaidTimeslip = preview.matchedEntries.first { it.matchedStaffRow == 12 && it.dayIndex == 3 }
         assertTrue(zaidTimeslip.isTimeslip)
-        assertEquals("11AM", zaidTimeslip.proposedShift) // keeps existing shift
+        assertEquals("Biz", zaidTimeslip.proposedShift) // keeps existing shift
         assertTrue(zaidTimeslip.noteToApply.contains("Timeslip"))
 
-        val khandiDec8 = preview.matchedEntries.first { it.matchedStaffRow == 41 && it.dayIndex == 7 }
-        assertEquals("Aliff Khandi", khandiDec8.matchedRosterName)
-        assertEquals("MSR", khandiDec8.proposedShift)
-        assertFalse(khandiDec8.isAlreadySynced)
+        val khandiJan8 = preview.matchedEntries.first { it.matchedStaffRow == 41 && it.dayIndex == 7 }
+        assertEquals("Aliff Khandi", khandiJan8.matchedRosterName)
+        assertEquals("MSR", khandiJan8.proposedShift)
+        assertFalse(khandiJan8.isAlreadySynced)
 
-        val faizDec11 = preview.matchedEntries.first { it.matchedStaffRow == 21 && it.dayIndex == 10 }
-        assertEquals("MC", faizDec11.proposedShift)
-        assertFalse(faizDec11.isAlreadySynced)
+        val faizJan11 = preview.matchedEntries.first { it.matchedStaffRow == 21 && it.dayIndex == 10 }
+        assertEquals("MC", faizJan11.proposedShift)
+        assertFalse(faizJan11.isAlreadySynced)
 
-        // Muhammad Firdaus is unmatched (Telesales, not in roster)
+        // Muhammad Firdaus is unmatched (not in roster)
         assertEquals(1, preview.unmatchedEntries.size)
         assertEquals("Muhammad Firdaus", preview.unmatchedEntries.first().chatName)
     }
 
     @Test
-    fun defaultOtEntriesMatchDec2026Totals() {
-        val snap = DefaultRosterData.defaultSnapshot()
-        assertEquals(35, snap.otEntries.size)
-        assertEquals(60.5, snap.totalOtHoursAll(), 0.01)
-
-        // Top contributors: Amir Syahmi (row 25) = 14h, Fatin Nadwa (row 28) = 12h, Adib (row 17) = 9h
-        assertEquals(14.0, snap.totalOtHoursForStaff(25), 0.01)
-        assertEquals(7, snap.totalOtDaysForStaff(25))
-        assertEquals(12.0, snap.totalOtHoursForStaff(28), 0.01)
-        assertEquals(9.0, snap.totalOtHoursForStaff(17), 0.01)
-
-        val staffWithOtCount = snap.allStaff.count { snap.totalOtHoursForStaff(it.row) > 0.0 }
-        assertEquals(12, staffWithOtCount)
-    }
-
-    @Test
-    fun parseOtHoursHandlesAllDec2026Formats() {
+    fun parseOtHoursHandlesAllFormats() {
         assertEquals(2.0, RosterLogic.parseOtHours("8am-9am & 5pm-6pm"), 0.01)
         assertEquals(1.5, RosterLogic.parseOtHours("9.30am - 11am"), 0.01)
         assertEquals(1.0, RosterLogic.parseOtHours("3-4pm"), 0.01)
@@ -220,24 +232,24 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun whatsAppImporterParsesDec2026OtAndRecoversOverwrites() {
+    fun whatsAppImporterParsesJan2027OtAndRecoversOverwrites() {
         val sampleOtChat = """
-            [11/30/26, 9:00:00 PM] Amir Syahmi: OT TRACKER NOVEMBER 2026
-            30/11/2026
+            [12/30/26, 9:00:00 PM] Amir Syahmi: OT TRACKER DECEMBER 2026
+            30/12/2026
             1. Amir Syah 4pm-5pm
 
-            [12/7/26, 5:10:00 PM] Amir Syahmi: OT TRACKER DECEMBER 2026
-            07/12/2026
+            [1/7/27, 5:10:00 PM] Amir Syahmi: OT TRACKER JANUARY 2027
+            07/01/2027
             1. ⁠Amir Syah 4pm-5pm
             2. ⁠Adib 8.30am - 1.30pm
             3. ⁠Nadwa 5pm-7pm
 
-            [12/11/26, 7:15:00 PM] Fatin Nadwa: OT TRACKER DECEMBER 2026
-            07/12/2026
+            [1/11/27, 7:15:00 PM] Fatin Nadwa: OT TRACKER JANUARY 2027
+            07/01/2027
             1. ⁠Adib 8.30am - 1.30pm
             2. ⁠Nadwa 5pm-7pm
 
-            09/12/2026
+            09/01/2027
             1. ⁠Muz 6pm-7pm
             2. ⁠Anb 8am-9am
             3. ⁠Nadia 10am-11am
@@ -245,16 +257,16 @@ class ExampleUnitTest {
         """.trimIndent()
 
         val snap = DefaultRosterData.defaultSnapshot()
-        val preview = com.example.domain.WhatsAppTxtImporter.parseWhatsAppChatTxt(
+        val preview = WhatsAppTxtImporter.parseWhatsAppChatTxt(
             rawText = sampleOtChat,
             fileName = "ot_chat.txt",
             snapshot = snap
         )
 
-        // November 2026 block is ignored
+        // December 2026 block is ignored
         assertEquals(1, preview.ignoredNonDec2026Count)
 
-        // Dec 7 Amir Syahmi recovered overwrite + Adib + Nadwa; Dec 9 Muz + Anb + Nadia = 6 matched
+        // Jan 7 Amir Syahmi recovered overwrite + Adib + Nadwa; Jan 9 Muz + Anb + Nadia = 6 matched
         assertEquals(6, preview.matchedEntries.size)
 
         val amirRecovered = preview.matchedEntries.first { it.matchedStaffRow == 25 && it.dayIndex == 6 }
@@ -264,15 +276,15 @@ class ExampleUnitTest {
         assertEquals(1.0, amirRecovered.otHours, 0.01)
         assertFalse(amirRecovered.isAlreadySynced)
 
-        val muzDec9 = preview.matchedEntries.first { it.matchedStaffRow == 7 && it.dayIndex == 8 }
-        assertEquals("Muzaffar", muzDec9.matchedRosterName)
-        assertEquals("6pm-7pm", muzDec9.otTimeRange)
+        val muzJan9 = preview.matchedEntries.first { it.matchedStaffRow == 7 && it.dayIndex == 8 }
+        assertEquals("Muzaffar", muzJan9.matchedRosterName)
+        assertEquals("6pm-7pm", muzJan9.otTimeRange)
 
-        val anbDec9 = preview.matchedEntries.first { it.matchedStaffRow == 20 && it.dayIndex == 8 }
-        assertEquals("Amir Nurdin", anbDec9.matchedRosterName)
+        val anbJan9 = preview.matchedEntries.first { it.matchedStaffRow == 20 && it.dayIndex == 8 }
+        assertEquals("Amir Nurdin", anbJan9.matchedRosterName)
 
-        val nadiaDec9 = preview.matchedEntries.first { it.matchedStaffRow == 24 && it.dayIndex == 8 }
-        assertEquals("Sharifah Nadia", nadiaDec9.matchedRosterName)
+        val nadiaJan9 = preview.matchedEntries.first { it.matchedStaffRow == 24 && it.dayIndex == 8 }
+        assertEquals("Sharifah Nadia", nadiaJan9.matchedRosterName)
 
         // Unknown Agent stays in unmatched
         assertEquals(1, preview.unmatchedEntries.size)
@@ -281,9 +293,12 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun otFilterAndWhatsAppExportWork() {
-        val snap = DefaultRosterData.defaultSnapshot()
-        val otStaffDec1 = RosterReportGenerator.filterStaff(
+    fun otFilterAndWhatsAppExportWorkForJan2027() {
+        val base = DefaultRosterData.defaultSnapshot()
+        val coord = "${DefaultRosterData.COL_LETTERS[0]}25" // Amir Syahmi Jan 1
+        val snap = base.copy(otEntries = mapOf(coord to OtEntry("5pm-7pm", 2.0)))
+
+        val otStaffJan1 = RosterReportGenerator.filterStaff(
             snapshot = snap,
             query = "",
             selectedStaffRow = null,
@@ -291,40 +306,52 @@ class ExampleUnitTest {
             shiftFilter = "OT",
             dateIndex = 0
         )
-        // Dec 1 has 4 staff with OT: Muzaffar (7), Sapira (19), Amir Syahmi (25), Fatin Nadwa (28)
-        assertEquals(4, otStaffDec1.size)
+        assertEquals(1, otStaffJan1.size)
+        assertEquals("Amir Syahmi", otStaffJan1.first().cleanName)
 
         val waOtText = RosterReportGenerator.buildOtTrackerWhatsAppText(snap)
-        assertTrue(waOtText.contains("OT TRACKER DECEMBER 2026"))
-        assertTrue(waOtText.contains("01/12/2026"))
-        assertTrue(waOtText.contains("Amir Syahmi : 8am-9am & 5pm-6pm"))
+        assertTrue(waOtText.contains("OT TRACKER JANUARY 2027"))
+        assertTrue(waOtText.contains("01/01/2027"))
+        assertTrue(waOtText.contains("Amir Syahmi : 5pm-7pm"))
     }
 
     @Test
-    fun notificationComputationsDetectEssDueAndNextPersonalShiftOt() {
-        val snap = DefaultRosterData.defaultSnapshot()
-        // Shuhada (row 6) has CL on Dec 1 (idx 0) and Dec 2 (idx 1), returns Dec 3 (8AM, idx 2)
-        val essDueOnDec3 = com.example.notifications.RosterNotificationManager.computeEssReminderContent(
+    fun notificationComputationsDetectEssDueAndNextPersonalShiftOtForJan2027() {
+        val base = DefaultRosterData.defaultSnapshot()
+        // Inject CL on Shuhada (row 6) for Jan 1 (idx 0) and Jan 2 (idx 1), returns Jan 3 (9AM, idx 2)
+        val snap = base.copy(
+            mainRows = base.mainRows.map { staff ->
+                if (staff.row == 6) {
+                    staff.copy(days = staff.days.toMutableList().apply {
+                        this[0] = "CL"
+                        this[1] = "CL"
+                    })
+                } else {
+                    staff
+                }
+            }
+        )
+        val essDueOnJan3 = RosterNotificationManager.computeEssReminderContent(
             snapshot = snap,
             todayDecIndex = 2,
             includeOverviewIfNotDueToday = false
         )
-        assertTrue(essDueOnDec3 != null)
-        assertTrue(essDueOnDec3!!.dueTodayCount >= 1)
-        assertTrue(essDueOnDec3.body.contains("Shuhada"))
+        assertTrue(essDueOnJan3 != null)
+        assertTrue(essDueOnJan3!!.dueTodayCount >= 1)
+        assertTrue(essDueOnJan3.body.contains("Shuhada"))
 
-        // Amir Syahmi (row 25) on Dec 10, 2026 at 12:00 PM -> next upcoming Dec 2026 alert should find his next shift or OT
-        val cal = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.YEAR, 2026)
-            set(java.util.Calendar.MONTH, java.util.Calendar.DECEMBER)
-            set(java.util.Calendar.DAY_OF_MONTH, 10)
-            set(java.util.Calendar.HOUR_OF_DAY, 12)
-            set(java.util.Calendar.MINUTE, 0)
-            set(java.util.Calendar.SECOND, 0)
-            set(java.util.Calendar.MILLISECOND, 0)
+        // Amir Syahmi (row 25) on Jan 10, 2027 at 12:00 PM -> next upcoming Jan 2027 alert should find his next shift
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.YEAR, 2027)
+            set(Calendar.MONTH, Calendar.JANUARY)
+            set(Calendar.DAY_OF_MONTH, 10)
+            set(Calendar.HOUR_OF_DAY, 12)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
-        val nextAlert = com.example.notifications.RosterNotificationManager.computeNextPersonalAlert(
-            snapshot = snap,
+        val nextAlert = RosterNotificationManager.computeNextPersonalAlert(
+            snapshot = base,
             pinnedStaffRow = 25,
             leadMinutes = 45,
             nowMillis = cal.timeInMillis
@@ -335,15 +362,94 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun buildDayDeploymentWhatsAppTextIncludesAgentAndTl() {
+    fun buildDayDeploymentWhatsAppTextIncludesEventsAgentsAndTl() {
         val snap = DefaultRosterData.defaultSnapshot()
-        // Day index 15 = 16-Dec-2026 (Wed)
-        val txt = RosterReportGenerator.buildDayDeploymentWhatsAppText(snap, 15)
-        assertTrue(txt.contains("16-Dec-2026 (Wed)"))
+        // Day index 11 = 12-Jan-2027 (Tue) — Verbal Communication Training
+        val txt = RosterReportGenerator.buildDayDeploymentWhatsAppText(snap, 11)
+        assertTrue(txt.contains("12-Jan-2027 (Tue)"))
+        assertTrue(txt.contains("Verbal Communication Training"))
         assertTrue(txt.contains("TEAM LEADER (TL):"))
-        assertTrue(txt.contains("Hazim"))
-        assertTrue(txt.contains("Mohd Ainol"))
-        assertTrue(txt.contains("Agents/CCS + 2 TL"))
         assertTrue(txt.contains("Floor Mgr:"))
+    }
+
+    @Test
+    fun buildWhatsAppLeadersReportFormatsDailyAndMonthlyReports() {
+        val base = DefaultRosterData.defaultSnapshot()
+        // Inject MC for Shuhada (row 6) on Jan 4 (idx 3) and MSR for Aliff Khandi (row 41) on Jan 4 (idx 3)
+        val coordShu = "${DefaultRosterData.COL_LETTERS[3]}6"
+        val coordKhandi = "${DefaultRosterData.COL_LETTERS[3]}41"
+        val snap = base.copy(
+            mainRows = base.mainRows.map { staff ->
+                if (staff.row == 6) staff.copy(days = staff.days.toMutableList().apply { this[3] = "MC" })
+                else staff
+            },
+            ccsTlRows = base.ccsTlRows.map { staff ->
+                if (staff.row == 41) staff.copy(days = staff.days.toMutableList().apply { this[3] = "MSR" })
+                else staff
+            },
+            comments = mapOf(
+                coordShu to com.example.data.RosterComment(author = "TL", text = "Fever", staff = "Shuhada"),
+                coordKhandi to com.example.data.RosterComment(author = "TL", text = "Headache", staff = "Aliff Khandi")
+            )
+        )
+        val dailyGroups = RosterLogic.getDetectedUnplannedStaffGroups(snap.allStaff, 3, "ALL")
+
+        // Single day with headcount, Floor Mgr & notes
+        val dailyFull = RosterReportGenerator.buildWhatsAppLeadersReport(
+            snapshot = snap,
+            groups = dailyGroups,
+            targetRow = null,
+            dateFilterIndex = 3,
+            tlLabel = "TL Mohd Ainol",
+            includeHeadcountAndNotes = true
+        )
+        assertTrue(dailyFull.contains("Leaders,"))
+        assertTrue(dailyFull.contains("UNPLANNED LEAVE REPORT"))
+        assertTrue(dailyFull.contains("Date: *4-Jan-2027 (Mon)*"))
+        assertTrue(dailyFull.contains("On Duty:"))
+        assertTrue(dailyFull.contains("Floor Mgr:"))
+        assertTrue(dailyFull.contains("*Shuhada* (BANGI) — *MC*"))
+        assertTrue(dailyFull.contains("Reason: Fever"))
+        assertTrue(dailyFull.contains("*Aliff Khandi* (CCS) — *MSR*"))
+        assertTrue(dailyFull.contains("Reason: Headache"))
+        assertTrue(dailyFull.contains("ESS Due < 11:00 AM"))
+        assertTrue(dailyFull.contains("*Summary:* MC: 1 | MSR: 1"))
+        assertTrue(dailyFull.contains("*Reported by:* TL Mohd Ainol"))
+
+        // Single day with headcount & notes turned off
+        val dailyLean = RosterReportGenerator.buildWhatsAppLeadersReport(
+            snapshot = snap,
+            groups = dailyGroups,
+            targetRow = null,
+            dateFilterIndex = 3,
+            tlLabel = "TL Hazim",
+            includeHeadcountAndNotes = false
+        )
+        assertFalse(dailyLean.contains("On Duty:"))
+        assertFalse(dailyLean.contains("Reason:"))
+        assertTrue(dailyLean.contains("*Reported by:* TL Hazim"))
+
+        // Empty state
+        val emptyReport = RosterReportGenerator.buildWhatsAppLeadersReport(
+            snapshot = base,
+            groups = emptyList(),
+            targetRow = null,
+            dateFilterIndex = 3,
+            tlLabel = "TL Zaidatul",
+            includeHeadcountAndNotes = true
+        )
+        assertTrue(emptyReport.contains("No unplanned leave (MC / EL / CL / HL / MSR) reported."))
+
+        // Full month scope
+        val monthly = RosterReportGenerator.buildWhatsAppLeadersReport(
+            snapshot = snap,
+            groups = dailyGroups,
+            targetRow = null,
+            dateFilterIndex = null,
+            tlLabel = "TL Mohd Ainol",
+            includeHeadcountAndNotes = true
+        )
+        assertTrue(monthly.contains("Date Scope: *January 2027*"))
+        assertTrue(monthly.contains("4-Jan: *MC*"))
     }
 }

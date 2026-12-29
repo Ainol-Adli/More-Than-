@@ -89,6 +89,8 @@ data class AdminUiState(
     val waTypeFilter: String = "ALL",
     val waTargetStaffRow: Int? = null,
     val waTlLabel: String = "Team Leader (TL)",
+    val waMode: com.example.domain.WaMessageMode = com.example.domain.WaMessageMode.ESS_REMINDER,
+    val waIncludeHeadcountAndNotes: Boolean = true,
     val waMessage: String = "",
     val logFilter: String = "ALL"
 )
@@ -246,7 +248,9 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
 
     fun detectDec2026Index(): Int {
         val cal = Calendar.getInstance()
-        return if (cal.get(Calendar.YEAR) == 2026 && cal.get(Calendar.MONTH) == Calendar.DECEMBER) {
+        return if (cal.get(Calendar.YEAR) == DefaultRosterData.ROSTER_YEAR &&
+            cal.get(Calendar.MONTH) == DefaultRosterData.ROSTER_MONTH_CALENDAR
+        ) {
             cal.get(Calendar.DAY_OF_MONTH) - 1
         } else {
             -1
@@ -347,7 +351,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
         val totalOt = snap.totalOtHoursForStaff(staff.row)
         val otSummary = if (totalOt > 0.0) " | OT: ${RosterLogic.formatOtHours(totalOt)}" else ""
         val lines = mutableListOf(
-            "${staff.reportName} [${staff.group}] — Dec 2026 Schedule",
+            "${staff.reportName} [${staff.group}] — ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Schedule",
             "Work: ${staff.workDays}d | Off: ${staff.offDays}d | Leave: ${staff.leaveDays}d$otSummary",
             "----------------------------------------"
         )
@@ -535,7 +539,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             ExportCardModel(item, dayStates)
         }
         return ExportPayload(
-            title = "DECEMBER 2026 CONTACT CENTRE SHIFT ROSTER",
+            title = "${DefaultRosterData.ROSTER_MONTH_LABEL.uppercase()} CONTACT CENTRE SHIFT ROSTER",
             subtitle = "Matched: ${matched.size} staff • $filterSummary",
             cards = cards
         )
@@ -931,13 +935,32 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setWaMode(mode: com.example.domain.WaMessageMode) {
+        _adminState.update {
+            val next = it.copy(waMode = mode)
+            refreshWaMessageInto(next)
+        }
+    }
+
+    fun setWaIncludeHeadcountAndNotes(include: Boolean) {
+        _adminState.update {
+            val next = it.copy(waIncludeHeadcountAndNotes = include)
+            refreshWaMessageInto(next)
+        }
+    }
+
     fun updateWaMessageText(text: String) {
         _adminState.update { it.copy(waMessage = text) }
     }
 
     fun regenerateWaMessage() {
         _adminState.update { refreshWaMessageInto(it) }
-        emitToast("WhatsApp reminder regenerated.")
+        val label = if (_adminState.value.waMode == com.example.domain.WaMessageMode.LEADERS_REPORT) {
+            "Leaders Group Report regenerated."
+        } else {
+            "WhatsApp reminder regenerated."
+        }
+        emitToast(label)
     }
 
     fun getDetectedUnplannedGroups(
@@ -951,17 +974,36 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
+    private fun buildWaMessageForMode(
+        snap: RosterSnapshot,
+        admin: AdminUiState,
+        groups: List<UnplannedStaffGroup>,
+        validTarget: Int?
+    ): String {
+        return when (admin.waMode) {
+            com.example.domain.WaMessageMode.ESS_REMINDER -> RosterReportGenerator.buildWhatsAppFormalReminder(
+                groups = groups,
+                targetRow = validTarget,
+                dateFilterIndex = admin.waDateFilterIdx,
+                tlLabel = admin.waTlLabel
+            )
+            com.example.domain.WaMessageMode.LEADERS_REPORT -> RosterReportGenerator.buildWhatsAppLeadersReport(
+                snapshot = snap,
+                groups = groups,
+                targetRow = validTarget,
+                dateFilterIndex = admin.waDateFilterIdx,
+                tlLabel = admin.waTlLabel,
+                includeHeadcountAndNotes = admin.waIncludeHeadcountAndNotes
+            )
+        }
+    }
+
     private fun refreshWaMessageInternal(snap: RosterSnapshot, admin: AdminUiState) {
         val groups = getDetectedUnplannedGroups(snap, admin)
         val validTarget = if (admin.waTargetStaffRow != null && groups.any { it.row == admin.waTargetStaffRow }) {
             admin.waTargetStaffRow
         } else null
-        val msg = RosterReportGenerator.buildWhatsAppFormalReminder(
-            groups = groups,
-            targetRow = validTarget,
-            dateFilterIndex = admin.waDateFilterIdx,
-            tlLabel = admin.waTlLabel
-        )
+        val msg = buildWaMessageForMode(snap, admin, groups, validTarget)
         val shouldOverwrite = admin.waMessage.isBlank() || admin.waMessage == lastAutoWaMessage
         lastAutoWaMessage = msg
         _adminState.update {
@@ -973,16 +1015,12 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun refreshWaMessageInto(admin: AdminUiState): AdminUiState {
-        val groups = getDetectedUnplannedGroups(snapshot.value, admin)
+        val snap = snapshot.value
+        val groups = getDetectedUnplannedGroups(snap, admin)
         val validTarget = if (admin.waTargetStaffRow != null && groups.any { it.row == admin.waTargetStaffRow }) {
             admin.waTargetStaffRow
         } else null
-        val msg = RosterReportGenerator.buildWhatsAppFormalReminder(
-            groups = groups,
-            targetRow = validTarget,
-            dateFilterIndex = admin.waDateFilterIdx,
-            tlLabel = admin.waTlLabel
-        )
+        val msg = buildWaMessageForMode(snap, admin, groups, validTarget)
         lastAutoWaMessage = msg
         return admin.copy(waTargetStaffRow = validTarget, waMessage = msg)
     }
@@ -1032,7 +1070,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
-    // --- WhatsApp .txt Unplanned Leave Import (December 2026 Only) ---
+    // --- WhatsApp .txt Unplanned Leave Import (January 2027 Only) ---
     fun parseUploadedTxtFile(rawText: String, fileName: String) {
         if (rawText.isBlank()) {
             emitToast("Selected .txt file is empty.")
@@ -1051,10 +1089,10 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
             _isParsingTxt.value = false
             _importPreview.value = preview
             if (preview.matchedEntries.isEmpty() && preview.unmatchedEntries.isEmpty()) {
-                emitToast("No December 2026 unplanned leave or OT entries found in $fileName.")
+                emitToast("No ${DefaultRosterData.ROSTER_MONTH_LABEL} unplanned leave or OT entries found in $fileName.")
             } else {
                 emitToast(
-                    "Scanned Dec 2026: ${preview.matchedEntries.size} matched, ${preview.unmatchedEntries.size} unmatched."
+                    "Scanned ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL}: ${preview.matchedEntries.size} matched, ${preview.unmatchedEntries.size} unmatched."
                 )
             }
         }
@@ -1371,7 +1409,7 @@ class RosterViewModel(application: Application) : AndroidViewModel(application) 
 
         val summaryLog = createLogEntry(
             type = "IMPORT",
-            date = "Dec 2026 (${preview.fileName})",
+            date = "${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} (${preview.fileName})",
             detail = "Confirmed ${selected.size} entries: $shiftUpdateCount shift(s), $noteUpdateCount note(s), $otUpdateCount OT"
         )
 

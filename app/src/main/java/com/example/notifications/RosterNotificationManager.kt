@@ -164,7 +164,9 @@ object RosterNotificationManager {
 
     fun detectTodayDec2026Index(nowMillis: Long = System.currentTimeMillis()): Int {
         val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }
-        return if (cal.get(Calendar.YEAR) == 2026 && cal.get(Calendar.MONTH) == Calendar.DECEMBER) {
+        return if (cal.get(Calendar.YEAR) == DefaultRosterData.ROSTER_YEAR &&
+            cal.get(Calendar.MONTH) == DefaultRosterData.ROSTER_MONTH_CALENDAR
+        ) {
             (cal.get(Calendar.DAY_OF_MONTH) - 1).coerceIn(0, DefaultRosterData.DATES.lastIndex)
         } else {
             -1
@@ -216,7 +218,7 @@ object RosterNotificationManager {
         }
         val extraSuffix = if (groups.size > 3) " +${groups.size - 3} more" else ""
         return EssReminderAlert(
-            title = "ESS Check • ${groups.size} Dec 2026 Unplanned Leave Record(s)",
+            title = "ESS Check • ${groups.size} ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} Unplanned Leave Record(s)",
             body = "$previewList$extraSuffix. Tap to review WhatsApp ESS reminders.",
             dueTodayCount = 0,
             totalDetectedCount = groups.size
@@ -284,7 +286,7 @@ object RosterNotificationManager {
     ): String {
         if (pinnedStaffRow == null) return "Pin your staff profile above to enable personal alerts."
         val next = computeNextPersonalAlert(snapshot, pinnedStaffRow, leadMinutes, nowMillis)
-            ?: return "No upcoming Dec 2026 shift or OT triggers remaining from now."
+            ?: return "No upcoming ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} shift or OT triggers remaining from now."
         val dtFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.US)
         return "Next alert (${dtFmt.format(Date(next.triggerAtMillis))}): ${next.title}"
     }
@@ -379,7 +381,7 @@ object RosterNotificationManager {
         val staff = snapshot.allStaff.find { it.row == row } ?: return false
         val next = computeNextPersonalAlert(snapshot, row, prefs.preAlertMinutes)
         val title = next?.title ?: "${staff.cleanName}: Shift & OT Alert Ready"
-        val body = next?.body ?: "Alerts will fire ${prefs.preAlertMinutes}m before your Dec 2026 shift or OT."
+        val body = next?.body ?: "Alerts will fire ${prefs.preAlertMinutes}m before your ${DefaultRosterData.ROSTER_MONTH_SHORT_LABEL} shift or OT."
         return postPersonalNotification(context, title, body, staff.row)
     }
 
@@ -441,8 +443,8 @@ object RosterNotificationManager {
 
     private fun dec2026Calendar(dayIdx: Int, hour24: Int, minute: Int): Calendar {
         return Calendar.getInstance().apply {
-            set(Calendar.YEAR, 2026)
-            set(Calendar.MONTH, Calendar.DECEMBER)
+            set(Calendar.YEAR, DefaultRosterData.ROSTER_YEAR)
+            set(Calendar.MONTH, DefaultRosterData.ROSTER_MONTH_CALENDAR)
             set(Calendar.DAY_OF_MONTH, dayIdx + 1)
             set(Calendar.HOUR_OF_DAY, hour24)
             set(Calendar.MINUTE, minute)

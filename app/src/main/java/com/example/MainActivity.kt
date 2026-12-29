@@ -75,6 +75,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.data.DefaultRosterData
 import com.example.notifications.RosterNotificationManager
 import com.example.ui.screens.ImportPreviewConfirmDialog
 import com.example.domain.RosterImageRenderer
@@ -409,10 +410,10 @@ fun AgroRosterApp(
             onSaveTxt = {
                 pendingTxtContent = reportText
                 val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                saveTxtLauncher.launch("Agrobank-Dec2026-Roster-$stamp.txt")
+                saveTxtLauncher.launch("Agrobank-${DefaultRosterData.ROSTER_FILE_TAG}-Roster-$stamp.txt")
             },
             onShareTxt = {
-                shareTextFile(context, reportText, "Agrobank-Dec2026-Roster")
+                shareTextFile(context, reportText, "Agrobank-${DefaultRosterData.ROSTER_FILE_TAG}-Roster")
             },
             onDismiss = viewModel::closeReportDialog
         )
@@ -453,21 +454,21 @@ fun AgroRosterApp(
             onLegendChange = viewModel::setExportIncludeLegend,
             onShare = {
                 previewBitmap?.let { bmp ->
-                    RosterImageRenderer.shareBitmap(context, bmp, exportState.format, "Agrobank-Dec2026-Roster")
+                    RosterImageRenderer.shareBitmap(context, bmp, exportState.format, "Agrobank-${DefaultRosterData.ROSTER_FILE_TAG}-Roster")
                 }
             },
             onSave = {
                 previewBitmap?.let { bmp ->
                     pendingImageBitmap = bmp
                     val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                    saveImageLauncher.launch("Agrobank-Dec2026-Roster-$stamp.${exportState.format.ext}")
+                    saveImageLauncher.launch("Agrobank-${DefaultRosterData.ROSTER_FILE_TAG}-Roster-$stamp.${exportState.format.ext}")
                 }
             },
             onDismiss = viewModel::closeExportDialog
         )
     }
 
-    // Dec 2026 Unplanned Leave / OT Import Preview & Confirmation Dialog
+    // Jan 2027 Unplanned Leave / OT Import Preview & Confirmation Dialog
     importPreview?.let { preview ->
         ImportPreviewConfirmDialog(
             preview = preview,
@@ -655,22 +656,30 @@ fun AgroRosterApp(
                                     onWaTypeFilterChange = viewModel::setWaTypeFilter,
                                     onWaTargetStaffChange = viewModel::setWaTargetStaff,
                                     onWaTlChange = viewModel::setWaTlLabel,
+                                    onWaModeChange = viewModel::setWaMode,
+                                    onWaIncludeDetailsChange = viewModel::setWaIncludeHeadcountAndNotes,
                                     onWaMessageChange = viewModel::updateWaMessageText,
                                     onWaRegenerate = viewModel::regenerateWaMessage,
                                     onWaCopy = {
                                         val msg = adminState.waMessage.trim()
-                                        if (msg.isEmpty()) viewModel.notifyMessage("No reminder text to copy.")
+                                        val isLeaders = adminState.waMode == com.example.domain.WaMessageMode.LEADERS_REPORT
+                                        if (msg.isEmpty()) viewModel.notifyMessage(
+                                            if (isLeaders) "No leaders report text to copy." else "No reminder text to copy."
+                                        )
                                         else {
                                             copyText(context, msg)
-                                            viewModel.notifyMessage("WhatsApp formal reminder copied!")
+                                            viewModel.notifyMessage(
+                                                if (isLeaders) "Leaders Group Report copied!" else "WhatsApp formal reminder copied!"
+                                            )
                                         }
                                     },
                                     onWaSend = {
+                                        val isLeaders = adminState.waMode == com.example.domain.WaMessageMode.LEADERS_REPORT
                                         sendViaWhatsApp(
                                             context = context,
                                             msg = adminState.waMessage.trim(),
-                                            emptyNotice = "No reminder text to send.",
-                                            openingNotice = "Opening WhatsApp with formal reminder...",
+                                            emptyNotice = if (isLeaders) "No leaders report text to send." else "No reminder text to send.",
+                                            openingNotice = if (isLeaders) "Opening WhatsApp with Leaders Report..." else "Opening WhatsApp with formal reminder...",
                                             onNotice = viewModel::notifyMessage
                                         )
                                     },
@@ -682,7 +691,7 @@ fun AgroRosterApp(
                                     onSaveLog = {
                                         pendingTxtContent = viewModel.buildAdminLogText()
                                         val stamp = SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date())
-                                        saveTxtLauncher.launch("Agrobank-Dec2026-ChangeLog-$stamp.txt")
+                                        saveTxtLauncher.launch("Agrobank-${DefaultRosterData.ROSTER_FILE_TAG}-ChangeLog-$stamp.txt")
                                     },
                                     onClearLog = viewModel::clearChangeLog,
                                     isParsingTxt = isParsingTxt,

@@ -188,7 +188,7 @@ fun TeamCalendarScreen(
                 ) {
                     item(key = "header") {
                         TeamCalendarHeroHeader(
-                            selectedDateLabel = "${selectedDate.dateLabel}-2026 (${selectedDate.dayOfWeek})",
+                            selectedDateLabel = "${selectedDate.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${selectedDate.dayOfWeek})",
                             todayDecIndex = todayDecIndex,
                             onJumpToday = {
                                 if (todayDecIndex in DefaultRosterData.DATES.indices) {
@@ -258,7 +258,7 @@ fun TeamCalendarScreen(
             ) {
                 item(key = "header") {
                     TeamCalendarHeroHeader(
-                        selectedDateLabel = "${selectedDate.dateLabel}-2026 (${selectedDate.dayOfWeek})",
+                        selectedDateLabel = "${selectedDate.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${selectedDate.dayOfWeek})",
                         todayDecIndex = todayDecIndex,
                         onJumpToday = {
                             if (todayDecIndex in DefaultRosterData.DATES.indices) {
@@ -533,7 +533,7 @@ private fun TeamCalendarHeroHeader(
                         )
                         Column {
                             Text(
-                                text = "December 2026 Team Calendar",
+                                text = "${DefaultRosterData.ROSTER_MONTH_LABEL} Team Calendar",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -613,7 +613,7 @@ private fun MasterDecemberCalendarGrid(
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "${selectedDt.dateLabel}-2026 (${selectedDt.dayOfWeek})",
+                        text = "${selectedDt.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${selectedDt.dayOfWeek})",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -648,7 +648,7 @@ private fun MasterDecemberCalendarGrid(
                 }
             }
 
-            // 5 Weeks of Dec 2026
+            // 5 Weeks of January 2027
             DefaultRosterData.CALENDAR_WEEKS.forEach { weekIndices ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -823,7 +823,7 @@ private fun SelectedDayDeploymentSummaryCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "${dt.dateLabel}-2026 (${dt.dayOfWeek})",
+                        text = "${dt.dateLabel}-${DefaultRosterData.ROSTER_YEAR} (${dt.dayOfWeek})",
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )

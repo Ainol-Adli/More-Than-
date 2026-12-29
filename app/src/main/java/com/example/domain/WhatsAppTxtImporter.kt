@@ -15,7 +15,7 @@ data class ParsedImportEntry(
     val matchedStaffRow: Int?,
     val matchedRosterName: String?,
     val matchedUnit: String?,
-    val dayIndex: Int, // 0..30 (Dec 1..Dec 31, 2026)
+    val dayIndex: Int, // 0..30 (Jan 1..Jan 31, 2027)
     val dateLabel: String,
     val leaveCode: String, // MC, EL, CL, HL, MSR, OT, or "" for Timeslip
     val isTimeslip: Boolean,
@@ -182,7 +182,7 @@ object WhatsAppTxtImporter {
         val otKeysInLatestTracker = mutableSetOf<String>()
         var latestOtTrackerOrder = -1
 
-        // Pre-scan to locate the latest Dec 2026 OT Tracker block orderIndex
+        // Pre-scan to locate the latest Jan 2027 OT Tracker block orderIndex
         val decOtBlocks = mutableSetOf<Int>()
         for (block in blocks) {
             if (isDec2026OtTrackerBlock(block)) {
@@ -216,8 +216,8 @@ object WhatsAppTxtImporter {
                     if (dateMatch != null) {
                         val d = dateMatch.groupValues[1].toIntOrNull()
                         val m = dateMatch.groupValues[2].toIntOrNull()
-                        val y = parseYearOrNull(dateMatch.groupValues[3], block.headerYear ?: 2026)
-                        curDayIndex = if (d != null && m == 12 && y == 2026 && d in 1..31) d - 1 else null
+                        val y = parseYearOrNull(dateMatch.groupValues[3], block.headerYear ?: 2027)
+                        curDayIndex = if (d != null && m == 1 && y == 2027 && d in 1..31) d - 1 else null
                         continue
                     }
 
@@ -533,19 +533,20 @@ object WhatsAppTxtImporter {
         if (!body.contains("ot tracker", ignoreCase = true)) return false
 
         val firstLine = body.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
-        val hasDecWord = firstLine.contains("dec", ignoreCase = true) || firstLine.contains("dis", ignoreCase = true)
+        val hasJanWord = Regex("""\b(jan|january)\b""", RegexOption.IGNORE_CASE).containsMatchIn(firstLine)
         val hasOtherMonth = Regex(
-            """\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|january|february|march|april|june|july|august|september|october|november)\b""",
+            """\b(feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|dis|february|march|april|june|july|august|september|october|november|december|disember)\b""",
             RegexOption.IGNORE_CASE
         ).containsMatchIn(firstLine)
-        if (hasOtherMonth && !hasDecWord) return false
+        if (hasOtherMonth && !hasJanWord) return false
 
         val explicitYearMatch = Regex("""\b(20\d{2})\b""").find(firstLine)?.groupValues?.get(1)?.toIntOrNull()
         if (explicitYearMatch != null) {
-            return explicitYearMatch == 2026 && (hasDecWord || !hasOtherMonth)
+            return explicitYearMatch == 2027 && (hasJanWord || !hasOtherMonth)
         }
-        if (block.headerYear != null && block.headerYear != 2026) return false
-        return hasDecWord || body.contains("/12/2026") || body.contains("/12/26")
+        if (block.headerYear != null && block.headerYear != 2027) return false
+        return hasJanWord || body.contains("/01/2027") || body.contains("/1/2027") ||
+            body.contains("/01/27") || body.contains("/1/27")
     }
 
     private fun splitIntoMessages(text: String): List<RawMessageBlock> {
@@ -599,28 +600,28 @@ object WhatsAppTxtImporter {
     }
 
     /**
-     * Extracts 0-based day indices (0..30) strictly for December 2026.
-     * Any date in 2025, November 2026, Jan 2027, or non-2026 returns empty.
+     * Extracts 0-based day indices (0..30) strictly for January 2027.
+     * Any date in 2025, 2026 (incl. December 2026), Feb 2027, or non-2027 returns empty.
      */
     internal fun extractDecember2026DayIndices(rawDate: String, messageHeaderYear: Int?): List<Int> {
         val text = rawDate.trim()
         if (text.isEmpty()) return emptyList()
 
-        val hasExplicit2026 = Regex("""\b2026\b|/26\b|\bdec(?:ember)?\s*26\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
-        if (messageHeaderYear != null && messageHeaderYear != 2026 && !hasExplicit2026) {
+        val hasExplicit2027 = Regex("""\b2027\b|/27\b|\bjan(?:uary)?\s*27\b""", RegexOption.IGNORE_CASE).containsMatchIn(text)
+        if (messageHeaderYear != null && messageHeaderYear != 2027 && !hasExplicit2027) {
             return emptyList()
         }
-        if (Regex("""\b202[0-57-9]\b|/2[0-57-9]\b""").containsMatchIn(text) && !hasExplicit2026) {
+        if (Regex("""\b202[0-68-9]\b|/2[0-68-9]\b""").containsMatchIn(text) && !hasExplicit2027) {
             return emptyList()
         }
 
         val days = linkedSetOf<Int>()
 
-        // Case 1: Range with shared month/year like "02-04/12/2026" or "5 - 6/12/26"
-        val sharedRangeRegex = Regex("""\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s*/\s*12(?:\s*/\s*(2026|26))?\b""")
+        // Case 1: Range with shared month/year like "02-04/01/2027" or "5 - 6/1/27"
+        val sharedRangeRegex = Regex("""\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s*/\s*0?1(?:\s*/\s*(2027|27))?\b""")
         val withoutSharedRanges = sharedRangeRegex.replace(text) { m ->
             val yrStr = m.groupValues[3]
-            val yearOk = yrStr.isNotEmpty() || messageHeaderYear == 2026
+            val yearOk = yrStr.isNotEmpty() || messageHeaderYear == 2027
             if (yearOk) {
                 val start = m.groupValues[1].toIntOrNull()
                 val end = m.groupValues[2].toIntOrNull()
@@ -631,14 +632,14 @@ object WhatsAppTxtImporter {
             " "
         }
 
-        // Case 2: Named month range like "1-2 Dec 2026" or "02 - 04 December 2026"
+        // Case 2: Named month range like "1-2 Jan 2027" or "02 - 04 January 2027"
         val namedRangeRegex = Regex(
-            """\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+(?:dec|december|dis|disember)(?:\s*,?\s*(2026|26))?\b""",
+            """\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+(?:jan|january)(?:\s*,?\s*(2027|27))?\b""",
             RegexOption.IGNORE_CASE
         )
         val withoutNamedRanges = namedRangeRegex.replace(withoutSharedRanges) { m ->
             val yrStr = m.groupValues[3]
-            val yearOk = yrStr.isNotEmpty() || messageHeaderYear == 2026
+            val yearOk = yrStr.isNotEmpty() || messageHeaderYear == 2027
             if (yearOk) {
                 val start = m.groupValues[1].toIntOrNull()
                 val end = m.groupValues[2].toIntOrNull()
@@ -649,7 +650,7 @@ object WhatsAppTxtImporter {
             " "
         }
 
-        // Case 3: Full date range separated by '-' or 'to', e.g. "1/12/2026 - 2/12/2026"
+        // Case 3: Full date range separated by '-' or 'to', e.g. "1/1/2027 - 2/1/2027"
         val fullSlashRangeRegex = Regex(
             """\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\s*(?:-|–|\bto\b)\s*(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b""",
             RegexOption.IGNORE_CASE
@@ -662,38 +663,38 @@ object WhatsAppTxtImporter {
             val m2 = m.groupValues[5].toIntOrNull()
             val y2 = parseYearOrNull(m.groupValues[6], y1 ?: messageHeaderYear)
 
-            if (d1 != null && m1 == 12 && y1 == 2026 && d2 != null && m2 == 12 && y2 == 2026 &&
+            if (d1 != null && m1 == 1 && y1 == 2027 && d2 != null && m2 == 1 && y2 == 2027 &&
                 d1 in 1..31 && d2 in d1..31
             ) {
                 for (d in d1..d2) days.add(d - 1)
             } else {
-                if (d1 != null && m1 == 12 && y1 == 2026 && d1 in 1..31) days.add(d1 - 1)
-                if (d2 != null && m2 == 12 && y2 == 2026 && d2 in 1..31) days.add(d2 - 1)
+                if (d1 != null && m1 == 1 && y1 == 2027 && d1 in 1..31) days.add(d1 - 1)
+                if (d2 != null && m2 == 1 && y2 == 2027 && d2 in 1..31) days.add(d2 - 1)
             }
             " "
         }
 
-        // Case 4: Individual slash dates like "1/12/2026", "08/12/2026", "8/12/26", "7/12"
+        // Case 4: Individual slash dates like "1/1/2027", "08/01/2027", "8/1/27", "7/1"
         val singleSlashRegex = Regex("""\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b""")
         val afterSlash = singleSlashRegex.replace(afterFullRange) { m ->
             val d = m.groupValues[1].toIntOrNull()
             val mo = m.groupValues[2].toIntOrNull()
             val yr = parseYearOrNull(m.groupValues[3], messageHeaderYear)
-            if (d != null && mo == 12 && yr == 2026 && d in 1..31) {
+            if (d != null && mo == 1 && yr == 2027 && d in 1..31) {
                 days.add(d - 1)
             }
             " "
         }
 
-        // Case 5: Single named month dates like "1 Dec 2026", "07 Dec 2026"
+        // Case 5: Single named month dates like "1 Jan 2027", "07 Jan 2027"
         val singleNamedRegex = Regex(
-            """\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:dec|december|dis|disember)(?:\s*,?\s*(\d{2,4}))?\b""",
+            """\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:jan|january)(?:\s*,?\s*(\d{2,4}))?\b""",
             RegexOption.IGNORE_CASE
         )
         singleNamedRegex.findAll(afterSlash).forEach { m ->
             val d = m.groupValues[1].toIntOrNull()
             val yr = parseYearOrNull(m.groupValues[2], messageHeaderYear)
-            if (d != null && yr == 2026 && d in 1..31) {
+            if (d != null && yr == 2027 && d in 1..31) {
                 days.add(d - 1)
             }
         }

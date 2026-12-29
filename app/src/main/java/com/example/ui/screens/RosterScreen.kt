@@ -286,7 +286,7 @@ fun RosterScreen(
                             AgroLogoMark()
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 Text(
-                                    text = "December 2026 Contact Centre Shift Roster",
+                                    text = "${DefaultRosterData.ROSTER_MONTH_LABEL} Contact Centre Shift Roster",
                                     style = MaterialTheme.typography.headlineSmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -747,7 +747,7 @@ fun RosterScreen(
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         Text(
-                                            text = "${refDt.dateLabel.substringBefore("-")} Dec:",
+                                            text = "${refDt.dateLabel.substringBefore("-")} ${DefaultRosterData.ROSTER_MONTH_SHORT}:",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )

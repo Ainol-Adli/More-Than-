@@ -75,6 +75,7 @@ import com.example.data.DefaultRosterData
 import com.example.data.RosterLogic
 import com.example.data.RosterSnapshot
 import com.example.data.UnplannedStaffGroup
+import com.example.domain.WaMessageMode
 import com.example.ui.AdminUiState
 import com.example.ui.components.AgroDropdownSelector
 import com.example.ui.components.CrmtdAccentBar
@@ -128,6 +129,8 @@ fun AdminScreen(
     onWaTypeFilterChange: (String) -> Unit,
     onWaTargetStaffChange: (Int?) -> Unit,
     onWaTlChange: (String) -> Unit,
+    onWaModeChange: (WaMessageMode) -> Unit,
+    onWaIncludeDetailsChange: (Boolean) -> Unit,
     onWaMessageChange: (String) -> Unit,
     onWaRegenerate: () -> Unit,
     onWaCopy: () -> Unit,
@@ -212,7 +215,7 @@ fun AdminScreen(
             onDismissRequest = { showResetConfirm = false },
             title = { Text("Reset Roster to Default?") },
             text = {
-                Text("This restores all shifts, notes, Floor Manager assignments, and logs back to original December 2026 data.")
+                Text("This restores all shifts, notes, Floor Manager assignments, and logs back to original ${DefaultRosterData.ROSTER_MONTH_LABEL} data.")
             },
             confirmButton = {
                 Button(
@@ -559,7 +562,7 @@ fun AdminScreen(
                             }
                         }
 
-                        // Editable December 2026 Calendar Grid (Mon - Sun)
+                        // Editable January 2027 Calendar Grid (Mon - Sun)
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -946,6 +949,8 @@ fun AdminScreen(
                             onTypeFilterChange = onWaTypeFilterChange,
                             onTargetStaffChange = onWaTargetStaffChange,
                             onTlChange = onWaTlChange,
+                            onModeChange = onWaModeChange,
+                            onIncludeDetailsChange = onWaIncludeDetailsChange,
                             onMessageChange = onWaMessageChange,
                             onRegenerate = onWaRegenerate,
                             onCopyMessage = onWaCopy,

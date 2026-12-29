@@ -63,6 +63,7 @@ import com.example.data.AdminChangeLog
 import com.example.data.DefaultRosterData
 import com.example.data.FloorManagerRow
 import com.example.data.UnplannedStaffGroup
+import com.example.domain.WaMessageMode
 import com.example.ui.AdminUiState
 import com.example.ui.components.AgroCalendarDatePickerField
 import com.example.ui.components.AgroDropdownSelector
@@ -177,12 +178,15 @@ fun WhatsAppReminderPanel(
     onTypeFilterChange: (String) -> Unit,
     onTargetStaffChange: (Int?) -> Unit,
     onTlChange: (String) -> Unit,
+    onModeChange: (WaMessageMode) -> Unit,
+    onIncludeDetailsChange: (Boolean) -> Unit,
     onMessageChange: (String) -> Unit,
     onRegenerate: () -> Unit,
     onCopyMessage: () -> Unit,
     onSendWhatsApp: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isLeadersMode = adminState.waMode == WaMessageMode.LEADERS_REPORT
     val totalRecords = remember(detectedGroups) { detectedGroups.sumOf { it.entries.size } }
 
     val typeOptions = remember {
@@ -244,14 +248,18 @@ fun WhatsAppReminderPanel(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "WhatsApp Formal Reminder (ESS)",
+                        text = if (isLeadersMode) {
+                            "WhatsApp Leaders Group Report"
+                        } else {
+                            "WhatsApp Formal Reminder (ESS)"
+                        },
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.weight(1f)
                     )
                     Surface(
                         shape = RoundedCornerShape(999.dp),
-                        color = AgroGreen
+                        color = if (isLeadersMode) MaterialTheme.colorScheme.primary else AgroGreen
                     ) {
                         Text(
                             text = "${detectedGroups.size} staff (${totalRecords}d)",
@@ -259,6 +267,97 @@ fun WhatsAppReminderPanel(
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                         )
+                    }
+                }
+
+                // Mode toggle: Staff ESS Reminder vs Leaders Group Report
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        listOf(
+                            WaMessageMode.ESS_REMINDER to ("Staff ESS" to "wa_mode_ess_tab"),
+                            WaMessageMode.LEADERS_REPORT to ("Leaders Report" to "wa_mode_leaders_tab")
+                        ).forEach { (mode, labelAndTag) ->
+                            val (tabLabel, tag) = labelAndTag
+                            val selected = adminState.waMode == mode
+                            Surface(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag(tag)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .clickable { onModeChange(mode) },
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (selected) {
+                                    if (mode == WaMessageMode.LEADERS_REPORT) MaterialTheme.colorScheme.primary else AgroGreen
+                                } else {
+                                    Color.Transparent
+                                }
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = tabLabel,
+                                        style = MaterialTheme.typography.labelLarge.copy(
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                                        ),
+                                        color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (isLeadersMode) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "Include headcount, Floor Mgr & leave notes",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Surface(
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("wa_leaders_details_toggle")
+                                .clip(RoundedCornerShape(999.dp))
+                                .clickable { onIncludeDetailsChange(!adminState.waIncludeHeadcountAndNotes) },
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (adminState.waIncludeHeadcountAndNotes) AgroGreenSoft else MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(
+                                1.dp,
+                                if (adminState.waIncludeHeadcountAndNotes) AgroGreenBorder else MaterialTheme.colorScheme.outline
+                            )
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = if (adminState.waIncludeHeadcountAndNotes) "Included" else "Off",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = if (adminState.waIncludeHeadcountAndNotes) AgroGreen else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -271,10 +370,10 @@ fun WhatsAppReminderPanel(
                         selectedDateIndex = adminState.waDateFilterIdx,
                         todayDecIndex = todayDecIndex,
                         allowClear = true,
-                        clearLabel = "All Dates (1-31 Dec)",
+                        clearLabel = "All Dates (1-${DefaultRosterData.DATES.size} ${DefaultRosterData.ROSTER_MONTH_SHORT})",
                         onSelectDate = onDateFilterChange,
                         testTag = "wa_date_dropdown",
-                        dialogTitle = "WhatsApp Reminder Date",
+                        dialogTitle = if (isLeadersMode) "Leaders Report Date" else "WhatsApp Reminder Date",
                         modifier = Modifier.weight(1f)
                     )
                     AgroDropdownSelector(
@@ -306,7 +405,7 @@ fun WhatsAppReminderPanel(
                         modifier = Modifier.weight(1f)
                     )
                     AgroDropdownSelector(
-                        label = "Notify TL",
+                        label = if (isLeadersMode) "Reported By" else "Notify TL",
                         selectedText = adminState.waTlLabel,
                         options = tlOptions,
                         onSelect = onTlChange,
